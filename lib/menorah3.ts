@@ -73,6 +73,11 @@ export function upgrade(db:Database):boolean{
   db.catalogueUpdates=[...(db.catalogueUpdates||[]),UPGRADE2];
   changed=true;
  }
+ if(!db.catalogueUpdates?.includes('menorah-3-v3')){
+  const today=celebrants(db,0).filter(c=>!c.isMe);const y=new Date().getFullYear();
+  db.birthdayWishes=db.birthdayWishes||today.flatMap((c,i)=>[{id:'w'+i+'a',celebrant:c.id,year:y,author:'m4',text:'Happy birthday '+firstName(c.name)+'! May God enlarge your coast this year.',date:new Date().toISOString(),replies:[{id:'w'+i+'r',author:c.id,text:'Amen! Thank you so much.',date:new Date().toISOString()}]},{id:'w'+i+'b',celebrant:c.id,year:y,author:'m7',text:'Celebrating you today. Grace upon grace!',date:new Date().toISOString(),replies:[]}]);
+  db.catalogueUpdates=[...(db.catalogueUpdates||[]),'menorah-3-v3'];changed=true;
+ }
  return changed;
 }
 

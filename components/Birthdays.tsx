@@ -1,5 +1,7 @@
 'use client';
 import React,{useState} from 'react';
+import {Send,MessageCircle,Trash2} from 'lucide-react';
+import type {BirthdayWish} from '@/lib/types';
 import {Cake,Gift,Bell,ChevronRight,Lock,Megaphone,RefreshCw,CalendarHeart,PartyPopper} from 'lucide-react';
 import {service,uid} from '@/lib/service';
 import {celebrants,birthdayMessage,firstName,defaultBirthdaySettings,runDailyAutomations,todayISO} from '@/lib/menorah3';
@@ -23,13 +25,35 @@ export function CelebrationsToday({db,go}:{db:Database;go:Go}){
 }
 
 /** Member celebrations page: today and upcoming birthdays. */
+const year=()=>new Date().getFullYear();
+const who=(db:Database,id:string)=>id==='me'?(db.user.name==='Demo Guest'?'You':db.user.name):db.members.find(m=>m.id===id)?.name||'Member';
+/** Birthday wishes: members write to the celebrant, and anyone (including the celebrant) can reply. */
+function Wishes({db,celebrant,name,isMe}:{db:Database;celebrant:string;name:string;isMe:boolean}){
+ const list=(db.birthdayWishes||[]).filter(w=>w.celebrant===celebrant&&w.year===year());
+ const [text,setText]=useState(''),[open,setOpen]=useState(isMe||list.length<3),[replyTo,setReplyTo]=useState<string|null>(null),[reply,setReply]=useState('');
+ const admin=service.role()==='Admin';
+ const send=()=>{const t=text.trim();if(!t)return;const id=uid();service.mutate(d=>{d.birthdayWishes=[...(d.birthdayWishes||[]),{id,celebrant,year:year(),author:'me',text:t,date:new Date().toISOString(),replies:[]}]});setText('');
+  if(!isMe)setTimeout(()=>service.mutate(d=>{const w=d.birthdayWishes?.find(x=>x.id===id);if(w&&!w.replies.some(r=>r.author===celebrant))w.replies.push({id:uid(),author:celebrant,text:'Thank you so much! God bless you. 🙏',date:new Date().toISOString()})}),2500)};
+ const sendReply=(w:BirthdayWish)=>{const t=reply.trim();if(!t)return;service.mutate(d=>{const x=d.birthdayWishes?.find(y=>y.id===w.id);if(x)x.replies.push({id:uid(),author:'me',text:t,date:new Date().toISOString()})});setReply('');setReplyTo(null)};
+ return <div className="m3-wishes">
+  {list.length>0&&<button className="m3-wish-toggle" onClick={()=>setOpen(o=>!o)}><MessageCircle size={14}/> {list.length} wish{list.length===1?'':'es'} {open?'· Hide':'· View'}</button>}
+  {open&&list.map(w=><div className="m3-wish" key={w.id}><span className="m3-avatar small">{initials(who(db,w.author))}</span><div className="grow"><small>{who(db,w.author)}</small><p>{w.text}</p>
+   {w.replies.map(r=><div className={'m3-wish-reply'+(r.author===celebrant?' celebrant':'')} key={r.id}><small>{who(db,r.author)}{r.author===celebrant?' · celebrating':''}</small><p>{r.text}</p></div>)}
+   <div className="m3-wish-actions"><button onClick={()=>{setReplyTo(replyTo===w.id?null:w.id);setReply('')}}>Reply</button>{(admin||w.author==='me')&&<button aria-label="Delete wish" onClick={()=>{if(confirm('Delete this wish?'))service.mutate(d=>{d.birthdayWishes=(d.birthdayWishes||[]).filter(x=>x.id!==w.id)})}}><Trash2 size={13}/></button>}</div>
+   {replyTo===w.id&&<form className="m3-wish-input" onSubmit={e=>{e.preventDefault();sendReply(w)}}><input autoFocus value={reply} maxLength={300} onChange={e=>setReply(e.target.value)} placeholder="Write a reply"/><button aria-label="Send reply" disabled={!reply.trim()}><Send size={16}/></button></form>}
+  </div></div>)}
+  {!isMe&&<form className="m3-wish-input" onSubmit={e=>{e.preventDefault();send()}}><input value={text} maxLength={300} onChange={e=>setText(e.target.value)} placeholder={'Write a birthday wish to '+firstName(name)}/><button aria-label="Send wish" disabled={!text.trim()}><Send size={16}/></button></form>}
+  {isMe&&!list.length&&<p className="muted small">Wishes from the church family will appear here.</p>}
+ </div>
+}
+
 export function Celebrations({db}:{db:Database}){
  const all=celebrants(db,366).filter(c=>c.visible),today=all.filter(c=>c.inDays===0),upcoming=all.filter(c=>c.inDays>0).slice(0,30);
  const settings=db.birthdaySettings||defaultBirthdaySettings,mine=db.user.journey.birthday;
  return <div className="m3-page">
   <div className="v2-heading"><h1>Celebrations</h1><p>The Menorah family celebrates every birthday.</p></div>
   {today.length>0&&<section className="m3-card m3-today-card"><h2><PartyPopper size={19}/> Celebrating today</h2>
-   {today.map(c=><div className="m3-person today" key={c.id}><span className="m3-avatar">{initials(c.name)}</span><span className="grow"><strong>{c.isMe?'You! Happy birthday':c.name}</strong><small>{birthdayMessage(db,c.name)}</small><small className="m3-scripture">{settings.scripture}</small></span></div>)}</section>}
+   {today.map(c=><div key={c.id} className="m3-celebrant"><div className="m3-person today"><span className="m3-avatar">{initials(c.name)}</span><span className="grow"><strong>{c.isMe?'You! Happy birthday':c.name}</strong><small>{birthdayMessage(db,c.name)}</small><small className="m3-scripture">{settings.scripture}</small></span></div><Wishes db={db} celebrant={c.id} name={c.isMe?db.user.name:c.name} isMe={c.isMe}/></div>)}</section>}
   <section className="m3-card"><h2><CalendarHeart size={19}/> Upcoming celebrations</h2>
    {upcoming.length?upcoming.map(c=><div className="m3-person" key={c.id}><span className="m3-avatar">{initials(c.name)}</span><span className="grow"><strong>{c.isMe?'You':c.name}</strong><small>{dateLabel(c.date)}</small></span><span className={'m3-when'+(c.inDays>7?' later':'')}>{whenLabel(c.inDays)}</span></div>):<p className="muted">No upcoming birthdays.</p>}
   </section>

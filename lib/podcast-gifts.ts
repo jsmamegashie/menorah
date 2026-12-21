@@ -10,14 +10,19 @@ export const GIFT_CATALOG = [
 ] as const;
 export const TOKEN_PACKS = [
  {id:'100',tokens:100,usdCents:100,bonus:0,badge:''},
+ {id:'210',tokens:210,usdCents:200,bonus:5,badge:''},
  {id:'525',tokens:525,usdCents:500,bonus:5,badge:''},
  {id:'1100',tokens:1100,usdCents:1000,bonus:10,badge:'Popular'},
+ {id:'2240',tokens:2240,usdCents:2000,bonus:12,badge:''},
  {id:'2875',tokens:2875,usdCents:2500,bonus:15,badge:''},
  {id:'6000',tokens:6000,usdCents:5000,bonus:20,badge:''},
  {id:'12500',tokens:12500,usdCents:10000,bonus:25,badge:'Best value'},
+ {id:'26000',tokens:26000,usdCents:20000,bonus:30,badge:''},
  {id:'65000',tokens:65000,usdCents:50000,bonus:30,badge:''},
  {id:'132000',tokens:132000,usdCents:100000,bonus:32,badge:''},
+ {id:'330000',tokens:330000,usdCents:250000,bonus:32,badge:''},
 ] as const;
+export const PRIORITY_COST=20, PRIORITY_SECONDS=60;
 export const usd=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 export function tokenBalance(db:Database){return (db.user.tokenTransactions||[]).reduce((sum,t)=>sum+(t.kind==='purchase'?t.tokens:-t.tokens),0)}
 export const giftLabel=(id:string)=>GIFT_CATALOG.find(g=>g.id===id)?.name||'Gift';
