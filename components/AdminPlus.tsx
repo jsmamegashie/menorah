@@ -1,6 +1,6 @@
 'use client';
 import React,{useMemo,useState} from 'react';
-import {Users,BookOpen,Radio,CalendarDays,Megaphone,Heart,Search,X,Plus,Eye,EyeOff,Pin,Tv,Square,Activity,Cake,ChevronRight,Trash2} from 'lucide-react';
+import {Users,BookOpen,Radio,CalendarDays,Megaphone,Heart,Search,X,Plus,Eye,EyeOff,Pin,Tv,Square,Activity,Cake,ChevronRight,Trash2,Check,HandCoins,Sparkles,MessageCircle,Images,Mic,TrendingUp} from 'lucide-react';
 import {service,uid,visible} from '@/lib/service';
 import {youtubeIdFrom} from './Reels';
 import {celebrants} from '@/lib/menorah3';
@@ -25,7 +25,28 @@ export function AdminDashboard({db,open}:{db:Database;open:(section:string)=>voi
   ...(db.notifications||[]).slice(0,4).map(n=>({t:n.title,s:n.body,go:n.kind==='birthday'?'Birthdays':n.kind==='podcast'?'Podcast Studio':'Dashboard'})),
  ].slice(0,8),[db]);
  const tiles:[string,string|number,string,typeof Users,string][]=[['Members',members,active+' active · '+visitors+' visitors',Users,'Members'],['Teachings',db.content.sermons.length,visible(db.content.sermons).length+' published',BookOpen,'Content'],['Testimonies',db.testimonies.length,pending+' awaiting approval',Heart,'Testimonies']];
- return <div className="m3-admin-block">
+ const waitingQs=(db.pastorQuestions||[]).filter(q=>!q.answer).length,bookings=db.user.journey.requests.filter(r=>(r.type==='Healing & miracle'||r.type==='Pastoral care')&&r.status==='Submitted').length;
+ const month=new Date().toISOString().slice(0,7),given=db.giving.filter(g=>g.status==='Success'&&g.date.startsWith(month)).reduce((t,g)=>t+g.amount,0);
+ const todo=[{t:'Approve testimonies',s:pending?pending+' waiting':'All approved',done:!pending,go:'Testimonies'},{t:'Answer questions for Rev. Dr. Seth',s:waitingQs?waitingQs+' in queue':'Queue clear',done:!waitingQs,go:'Ask Rev. Dr. Seth'},{t:'Confirm healing line bookings',s:bookings?bookings+' pending':'All confirmed',done:!bookings,go:'Activities'},{t:'Review reported messages',s:reports?reports+' open':'Nothing reported',done:!reports,go:'Reports'},{t:'Schedule the next podcast',s:nextPod?fmt(nextPod.scheduledFor):'Nothing scheduled',done:!!nextPod||!!live,go:'Podcast Studio'}];
+ const doneN=todo.filter(x=>x.done).length,pct=Math.round(doneN/todo.length*100);
+ const week=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=d.toISOString().slice(0,10);return {k,l:d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,3),n:db.user.journey.activity.filter(a=>a.date.slice(0,10)===k).length+db.prayers.filter(p=>(p as {date?:string}).date?.slice(0,10)===k).length}});
+ const max=Math.max(1,...week.map(w=>w.n)),pts=week.map((w,i)=>[10+i*(280/6),88-w.n/max*70] as const),line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ const stats:[string,string|number,typeof Users,string,string][]=[['Members',members,Users,'Members','c1'],['Given this month','GH₵ '+given.toLocaleString('en-GH',{maximumFractionDigits:0}),HandCoins,'Giving','c2'],['Healing bookings',bookings,Sparkles,'Activities','c3'],['Questions waiting',waitingQs,MessageCircle,'Ask Rev. Dr. Seth','c4']];
+ const quick:[string,typeof Users,string][]=[['Go live',Mic,'Podcast Studio'],['New post',Megaphone,'Posts'],['Add event',CalendarDays,'Activities'],['Gallery',Images,'Gallery'],['Members',Users,'Members']];
+ return <div className="ad-dash">
+  <header className="ad-hello"><div><small>{greet},</small><h2>Admin 👋</h2><p>Here&apos;s what&apos;s happening at EMI today.</p></div>{live&&<button className="ad-live" onClick={()=>open('Podcast Studio')}><i/> Live now</button>}</header>
+  <button className="ad-progress" onClick={()=>open(todo.find(x=>!x.done)?.go||'Dashboard')}><span className="ad-ring" style={{['--p' as string]:pct+'%'} as React.CSSProperties}><b>{pct}%</b></span><span className="grow"><small>Today&apos;s ministry progress</small><strong>{doneN} of {todo.length} tasks done</strong><em>{pct===100?'Everything is in order. Well done!':'Keep going, you are doing great!'}</em></span><ChevronRight size={18}/></button>
+  <div className="ad-stats">{stats.map(([l,v,I,go,c])=><button key={l} className={'ad-stat '+c} onClick={()=>open(go)}><span className="ad-chip"><I size={18}/></span><span><small>{l}</small><strong>{v}</strong></span></button>)}</div>
+  <h3 className="ad-h">Quick actions</h3>
+  <div className="ad-quick">{quick.map(([l,I,go],k)=><button key={l} onClick={()=>open(go)}><span className={'ad-qi q'+k}><I size={20}/></span>{l}</button>)}</div>
+  <div className="ad-h-row"><h3 className="ad-h">Today&apos;s tasks</h3><small>{doneN}/{todo.length}</small></div>
+  <div className="ad-tasks">{todo.map(x=><button key={x.t} className={x.done?'done':''} onClick={()=>open(x.go)}><span className="ad-tick">{x.done&&<Check size={14}/>}</span><span className="grow"><strong>{x.t}</strong><small>{x.s}</small></span><ChevronRight size={16}/></button>)}</div>
+  <section className="ad-chart"><div className="ad-h-row"><h3 className="ad-h">Member engagement</h3><small>This week</small></div>
+   <svg viewBox="0 0 300 110" role="img" aria-label="Member activity over the last seven days"><defs><linearGradient id="adg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ccfa35" stopOpacity=".35"/><stop offset="1" stopColor="#ccfa35" stopOpacity="0"/></linearGradient></defs>{[18,53,88].map(y=><line key={y} x1="10" x2="290" y1={y} y2={y} stroke="#ffffff12"/>)}<path d={line+' L290 88 L10 88 Z'} fill="url(#adg)"/><path d={line} fill="none" stroke="#ccfa35" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>{pts.map((p,i)=><circle key={i} cx={p[0]} cy={p[1]} r="3.5" fill="#132a1e" stroke="#ccfa35" strokeWidth="2"/>)}{week.map((w,i)=><text key={w.k} x={10+i*(280/6)} y="104" textAnchor="middle" fontSize="9" fill="#9fb59a">{w.l}</text>)}</svg>
+   <p className="ad-trend"><TrendingUp size={15}/> {week.reduce((t,w)=>t+w.n,0)} interactions recorded this week</p>
+  </section>
+  <div className="m3-admin-block">
   <div className="m3-tiles">{tiles.map(([label,value,sub,Icon,to])=><button key={label} className="m3-tile" onClick={()=>open(to)}><Icon size={19}/><strong>{value}</strong><span>{label}</span><small>{sub}</small></button>)}</div>
   <div className="m3-grid2">
    <section className="m3-card"><h3><Radio size={17}/> Podcasts & livestreams</h3>
@@ -36,6 +57,7 @@ export function AdminDashboard({db,open}:{db:Database;open:(section:string)=>voi
    <section className="m3-card"><h3><Cake size={17}/> Birthdays this week</h3>{bdays.length?bdays.map(c=><button className="m3-row-main" key={c.id} onClick={()=>open('Birthdays')}><strong>{c.name}</strong><small>{c.inDays===0?'Today':c.inDays===1?'Tomorrow':'In '+c.inDays+' days'}{!c.visible?' · private':''}</small></button>):<p className="muted">No birthdays this week.</p>}</section>
    <section className="m3-card"><h3><Activity size={17}/> Recent activity</h3>{recent.length?recent.map((r,i)=><button className="m3-row-main" key={i} onClick={()=>open(r.go)}><strong>{r.t}</strong><small>{r.s}</small></button>):<p className="muted">Nothing new.</p>}{reports>0&&<p className="m3-error">{reports} report{reports>1?'s':''} need review.</p>}</section>
   </div>
+ </div>
  </div>
 }
 
