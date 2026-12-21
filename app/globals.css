@@ -2523,3 +2523,4 @@ html{background:#09150f}
 .studio-stage.full-grid .studio-seat>small{display:none}
 .empty-seat{background:#7c8a7d!important;color:#253328!important;border:2px solid #c9d3c5!important;box-shadow:none!important}
 .open-seat>span{color:#cfd8cc!important}
+.header-actions{display:flex;align-items:center;gap:4px}
