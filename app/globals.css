@@ -3167,3 +3167,48 @@ body:has(.lr-modal-wrap.sheet) :is(.notch-nav,.bottom-zone){display:none!importa
 .lr-v3 .studio-composer input,.lr-v3 .studio-composer textarea{border-radius:99px!important;background:#0f1f12cc!important;min-height:44px!important}
 .lr-v3 .studio-bubble.mine,.lr-v3 .studio-message.mine .studio-bubble{background:#ccfa35!important;color:#0b1a11!important;border-radius:16px 6px 16px 16px!important}
 .lr-end-live{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:4px 0 12px;border:0;border-radius:99px;background:#ff5a4f;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+
+/* ===== Home feel, round 2 ===== */
+.hm-greet{display:grid;gap:2px;padding:2px 2px 0}
+.hm-greet small{font-size:12px;color:#9fb59a;letter-spacing:.02em}
+.hm-greet h1{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;line-height:1.15;letter-spacing:-.01em}
+.hm-greet p{margin:2px 0 0;font-size:13.5px;color:#c9d8c4}
+/* softer, unified shortcut chips */
+.app-shell.v2.dark .quick-feature-icon{border-radius:18px!important;box-shadow:none!important}
+.app-shell.v2.dark .quick-sage{background:#ccfa351f!important;color:#ccfa35!important}
+.app-shell.v2.dark .quick-gold{background:#f2d58f24!important;color:#f2d58f!important}
+.app-shell.v2.dark .quick-cream{background:#f6efdc1f!important;color:#f6efdc!important}
+.app-shell.v2.dark .quick-mint{background:#7fe0b524!important;color:#8fe6bf!important}
+.app-shell.v2.dark .quick-violet{background:#b9a7ff24!important;color:#c9bcff!important}
+.app-shell.v2.dark .quick-rose{background:#ff9fc424!important;color:#ffb3d1!important}
+.app-shell.v2.dark .quick-feature-grid button{font-size:11.5px!important;color:#dfe9da!important}
+/* rhythm checklist as two-column tiles */
+.rh-list{grid-template-columns:1fr 1fr!important;gap:8px!important}
+.rh-list li{border-top:0!important;padding:6px 8px!important;border-radius:14px;background:#ffffff0a;gap:8px!important}
+.rh-list li.done{background:#ccfa3514}
+.rh-check{width:22px!important;height:22px!important;border-radius:7px!important}
+.rh-label{min-height:34px!important;font-size:13.5px!important;gap:6px!important}
+.rh-label svg:first-child{display:none}.rh-label svg:last-child{display:none}
+/* section headings across home */
+.app-shell.v2.dark .home-section-heading h2,.app-shell.v2.dark .v2-section-heading h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px!important;letter-spacing:-.01em}
+/* bottom nav labels softer */
+.app-shell.v2.dark .notch-nav span{letter-spacing:.01em}
+/* welcome screen warmth */
+.welcome h1,.role-picker h1{font-family:Fraunces,Georgia,serif!important;font-weight:600!important}
+.v2 .quick-feature-icon.quick-green,.v2 .quick-feature-icon.quick-sage{background:#ccfa351f!important;color:#ccfa35!important}
+.v2 .quick-feature-icon.quick-gold{background:#f2d58f24!important;color:#f2d58f!important}
+.v2 .quick-feature-icon.quick-cream{background:#f6efdc1f!important;color:#f6efdc!important}
+.v2 .quick-feature-icon.quick-mint{background:#7fe0b524!important;color:#8fe6bf!important}
+.v2 .quick-feature-icon.quick-blue{background:#7fd8f024!important;color:#8fdcf2!important}
+.v2 .quick-feature-icon.quick-violet{background:#b9a7ff24!important;color:#c9bcff!important}
+.v2 .quick-feature-icon.quick-rose{background:#ff9fc424!important;color:#ffb3d1!important}
+.v2 .quick-feature-icon{border:0!important;box-shadow:none!important}
+
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-green,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-green{background:#ccfa351f!important;color:#ccfa35!important}
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-sage,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-sage{background:#ccfa351f!important;color:#ccfa35!important}
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-gold,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-gold{background:#f2d58f24!important;color:#f2d58f!important}
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-cream,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-cream{background:#f6efdc1f!important;color:#f6efdc!important}
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-mint,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-mint{background:#7fe0b524!important;color:#8fe6bf!important}
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-blue,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-blue{background:#7fd8f024!important;color:#8fdcf2!important}
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-violet,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-violet{background:#b9a7ff24!important;color:#c9bcff!important}
+.app-shell.v2.dark .main .quick-feature-grid button .quick-feature-icon.quick-rose,.app-shell.v2.dark .main .quick-feature-grid button:nth-child(n) .quick-feature-icon.quick-rose{background:#ff9fc424!important;color:#ffb3d1!important}
