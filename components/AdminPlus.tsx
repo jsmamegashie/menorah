@@ -1,6 +1,6 @@
 'use client';
 import React,{useMemo,useState} from 'react';
-import {Users,BookOpen,Clapperboard,Radio,CalendarDays,Megaphone,Heart,Search,X,Plus,Eye,EyeOff,Pin,Tv,Square,Activity,Cake,ChevronRight,Trash2} from 'lucide-react';
+import {Users,BookOpen,Radio,CalendarDays,Megaphone,Heart,Search,X,Plus,Eye,EyeOff,Pin,Tv,Square,Activity,Cake,ChevronRight,Trash2} from 'lucide-react';
 import {service,uid,visible} from '@/lib/service';
 import {youtubeIdFrom} from './Reels';
 import {celebrants} from '@/lib/menorah3';
@@ -18,14 +18,13 @@ export function AdminDashboard({db,open}:{db:Database;open:(section:string)=>voi
  const events=db.content.events.filter(e=>e.published&&e.date>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
  const pending=db.testimonies.filter(t=>!t.approved).length,reports=db.reports.filter(r=>!r.resolved).length;
  const bdays=celebrants(db,7).filter(c=>!c.isMe);
- const reels=db.reels||[];
  const recent=useMemo(()=>[
   ...db.testimonies.filter(t=>!t.approved).map(t=>({t:'Testimony awaiting approval',s:t.title,go:'Testimonies'})),
   ...db.reports.filter(r=>!r.resolved).map(r=>({t:'Message reported in '+r.group,s:r.reason,go:'Reports'})),
   ...db.giving.slice(-3).reverse().map(g=>({t:'Test gift · '+g.fund,s:'GH₵ '+g.amount.toFixed(2)+' · '+g.status,go:'Giving'})),
   ...(db.notifications||[]).slice(0,4).map(n=>({t:n.title,s:n.body,go:n.kind==='birthday'?'Birthdays':n.kind==='podcast'?'Podcast Studio':'Dashboard'})),
  ].slice(0,8),[db]);
- const tiles:[string,string|number,string,typeof Users,string][]=[['Members',members,active+' active · '+visitors+' visitors',Users,'Members'],['Teachings',db.content.sermons.length,visible(db.content.sermons).length+' published',BookOpen,'Content'],['Reels',reels.length,reels.filter(r=>r.published).length+' published · '+reels.reduce((n,r)=>n+r.views,0)+' views',Clapperboard,'Reels'],['Testimonies',db.testimonies.length,pending+' awaiting approval',Heart,'Testimonies']];
+ const tiles:[string,string|number,string,typeof Users,string][]=[['Members',members,active+' active · '+visitors+' visitors',Users,'Members'],['Teachings',db.content.sermons.length,visible(db.content.sermons).length+' published',BookOpen,'Content'],['Testimonies',db.testimonies.length,pending+' awaiting approval',Heart,'Testimonies']];
  return <div className="m3-admin-block">
   <div className="m3-tiles">{tiles.map(([label,value,sub,Icon,to])=><button key={label} className="m3-tile" onClick={()=>open(to)}><Icon size={19}/><strong>{value}</strong><span>{label}</span><small>{sub}</small></button>)}</div>
   <div className="m3-grid2">

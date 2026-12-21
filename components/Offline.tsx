@@ -34,7 +34,7 @@ export function OfflineLibrary({db,go,online}:{db:Database;go:Go;online:boolean}
  useEffect(()=>{navigator.storage?.estimate?.().then(e=>{if(e.usage!==undefined&&e.quota)setUsage({used:e.usage,quota:e.quota})}).catch(()=>{})},[states]);
  const sermons:Item[]=visible(db.content.sermons).map((c:Content)=>({id:c.id,title:c.title,sub:(c.speaker||'')+' · Audio',kind:'sermons',url:AUDIO,icon:Headphones,open:()=>go('sermon',c.id)}));
  const pdfs:Item[]=visible(db.content.pdfs).map(c=>({id:c.id,title:c.title,sub:'PDF',kind:'pdfs',url:c.url||'/pdf/prayer.pdf',icon:FileText,open:()=>go('pdf',c.id)}));
- const reels:Item[]=(db.reels||[]).filter(r=>r.source==='upload'&&r.fileId&&r.published).map(r=>({id:r.fileId!,title:r.title,sub:'Uploaded reel'+(r.sizeBytes?' · '+mb(r.sizeBytes):''),kind:'reel',icon:Clapperboard,open:()=>go('reels')}));
+ const reels:Item[]=[];
  const all=[...sermons,...pdfs];
  const saved=all.filter(i=>states[i.id]?.status==='ready');
  const [tab,setTab]=useState<'device'|'available'>(online?'available':'device');
@@ -48,7 +48,7 @@ export function OfflineLibrary({db,go,online}:{db:Database;go:Go;online:boolean}
   {usage&&<div className="m3-card m3-storage"><HardDrive size={18}/><span className="grow"><strong>{mb(usage.used)} used on this device</strong><small>Your browser allows about {mb(usage.quota)} for this app.</small></span></div>}
   <div className="segmented"><button className={tab==='device'?'selected':''} onClick={()=>setTab('device')}>On this device ({saved.length+reels.length})</button><button className={tab==='available'?'selected':''} onClick={()=>setTab('available')}>Available to download</button></div>
   {tab==='device'?<>{saved.length+reels.length===0&&<div className="v2-empty"><Download size={32}/><h3>Nothing downloaded yet</h3><p>Open “Available to download” and tap the download icon.</p></div>}{saved.map(row)}{reels.length>0&&<><h3>Reels stored on this device</h3>{reels.map(i=><div className="m3-row" key={i.id}><span className="m3-avatar"><i.icon size={17}/></span><button className="grow m3-row-main" onClick={i.open}><strong>{i.title}</strong><small>{i.sub}</small><span className="m3-dl-status ok"><CheckCircle2 size={15}/> On this device</span></button></div>)}</>}</>
-  :<><h3>Teachings</h3>{sermons.map(row)}<h3>Reading</h3>{pdfs.map(row)}<p className="muted small">Video teachings and YouTube reels stream from YouTube and cannot be saved for offline use. Demo audio is a short tone, not a real sermon recording.</p></>}
+  :<><h3>Teachings</h3>{sermons.map(row)}<h3>Reading</h3>{pdfs.map(row)}<p className="muted small">Video teachings stream from YouTube and cannot be saved for offline use. Demo audio is a short tone, not a real sermon recording.</p></>}
   <button className="btn secondary" onClick={()=>go('data-saver')}><Gauge size={17}/> Data Saver settings</button>
  </div>
 }
@@ -61,8 +61,8 @@ export function DataSaver({db}:{db:Database}){
   <div className="v2-heading"><h1>Data Saver</h1><p>Use less mobile data. Changes apply immediately.</p></div>
   {net&&(net.saveData||net.slow)&&!j.lowData&&<div className="m3-banner"><Gauge size={18}/> Your connection looks {net.saveData?'data-limited':'slow'}. Turning on Data Saver is recommended.</div>}
   <div className="m3-card">
-   <label className="setting-row"><span><strong>Data Saver</strong><small>Hides large artwork, stops video autoplay and loads lower-quality video.</small></span><input type="checkbox" checked={!!j.lowData} onChange={e=>set(x=>{x.lowData=e.target.checked})}/></label>
-   <label className="setting-row"><span><strong>Autoplay reels</strong><small>{j.lowData?'Off while Data Saver is on.':'Reels start playing when they appear.'}</small></span><input type="checkbox" disabled={!!j.lowData} checked={!j.lowData&&j.saverVideoAutoplay!==false} onChange={e=>set(x=>{x.saverVideoAutoplay=e.target.checked})}/></label>
+   <label className="setting-row"><span><strong>Data Saver</strong><small>Hides large artwork and images to use less data.</small></span><input type="checkbox" checked={!!j.lowData} onChange={e=>set(x=>{x.lowData=e.target.checked})}/></label>
+
    <label className="setting-row"><span><strong>Download on Wi-Fi only</strong><small>{net?.wifi===null?'This browser does not report Wi-Fi status, so you will be asked before each download.':'Blocks downloads on mobile data.'}</small></span><input type="checkbox" checked={!!j.saverWifiOnly} onChange={e=>set(x=>{x.saverWifiOnly=e.target.checked})}/></label>
   </div>
   <p className="muted small">Saved downloads always play from your device and use no data.</p>
