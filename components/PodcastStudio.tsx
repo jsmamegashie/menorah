@@ -4,6 +4,7 @@ import {Radio,Square,Plus,X,CalendarClock,Users,MessageCircle,Gift,Mic,Headphone
 import {service,uid} from '@/lib/service';
 import {GIFT_CATALOG} from '@/lib/podcast-gifts';
 import {brand} from '@/config/brand';
+import RoomBackgroundPicker from './RoomBackgroundPicker';
 import type {Database,PodcastSession,Content} from '@/lib/types';
 
 type Go=(name:string,id?:string)=>void;
@@ -49,6 +50,7 @@ export function PodcastStudio({db,go,notify}:{db:Database;go:Go;notify:(s:string
    <span className="studio-go-icon"><Radio size={30}/></span><span><strong>START PODCAST / GO LIVE</strong><small>{next?'Next: '+next.title+' · '+when(next.scheduledFor):'Start a new livestream now'}</small></span>
   </button>}
   {setup&&<LiveSetup suggested={next} onClose={()=>setSetup(false)} onStarted={()=>{setSetup(false);go('room','live')}} notify={notify}/>}
+  <details className="m3-card studio-bg" open={!!live}><summary><strong>Live room background</strong><small>Change what listeners see behind the room</small></summary>{room&&<RoomBackgroundPicker value={room.background} onChange={background=>{try{admin()}catch{return}service.mutate(d=>{const r=d.rooms.find(x=>x.id==='live');if(r)r.background=background});notify(background?'Background updated for everyone in the room':'Default background restored')}}/>}</details>
   <h3>Sessions</h3>
   {sessions.map(s=><div className={'studio-session '+s.status.toLowerCase()} key={s.id}>
    <img src={s.cover} alt="" loading="lazy"/>

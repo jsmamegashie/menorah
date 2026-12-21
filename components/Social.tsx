@@ -1,0 +1,122 @@
+'use client';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {Search,Phone,Plus,Send,Mic,Smile,X,Reply,Heart,Trash2,Flag,Shield,Check,CheckCheck,ChevronRight,Users,HandHeart,Radio,Sparkles,Clock,UserPlus,LogOut,Image as ImageIcon,Bold,Italic} from 'lucide-react';
+import {service,uid,toggle} from '@/lib/service';
+import type {Database,Group,Message,Role} from '@/lib/types';
+
+type Go=(name:string,id?:string)=>void;
+const nameOf=(db:Database,id:string)=>id==='me'?'You':id==='Anonymous'?'Anonymous':db.members.find(m=>m.id===id)?.name||id;
+const initials=(n:string)=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]?.toUpperCase()).join('')||'?';
+const PALETTE=['#ccfa35','#7fd8a6','#f2b35d','#8cc4ff','#ff9bb0','#c7a6ff','#5fd1d0','#f5d76e'];
+export const tone=(s:string)=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return PALETTE[h%PALETTE.length]};
+const hhmm=(iso:string)=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const dayLabel=(iso:string)=>{const d=new Date(iso),t=new Date();const y=new Date(Date.now()-864e5);if(d.toDateString()===t.toDateString())return 'Today';if(d.toDateString()===y.toDateString())return 'Yesterday';return d.toLocaleDateString('en-GH',{weekday:'long',day:'numeric',month:'short'})};
+const listTime=(iso?:string)=>{if(!iso)return '';const d=new Date(iso);return d.toDateString()===new Date().toDateString()?hhmm(iso):d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'})};
+const fmt=(s:string)=>s.split(/(\*\*[^*]+\*\*|\*[^*]+\*|~~[^~]+~~|@[A-Z][\w]*(?: [A-Z][\w]*)?)/g).map((x,i)=>x.startsWith('**')?<strong key={i}>{x.slice(2,-2)}</strong>:x.startsWith('~~')?<s key={i}>{x.slice(2,-2)}</s>:x.startsWith('*')&&x.endsWith('*')&&x.length>2?<em key={i}>{x.slice(1,-1)}</em>:x.startsWith('@')?<b key={i} className="wa-mention">{x}</b>:<React.Fragment key={i}>{x}</React.Fragment>);
+
+export function Avatar({name,size=48}:{name:string;size?:number}){return <span className="wa-avatar" style={{width:size,height:size,fontSize:size*.36,background:tone(name)+'26',color:tone(name)}}>{initials(name)}</span>}
+
+/* ---------------- Chats list ---------------- */
+export function ChatsList({db,role,go,startCall}:{db:Database;role:Role|null;go:Go;startCall:(s:string)=>void}){
+ const [q,setQ]=useState(''),[filter,setFilter]=useState<'All'|'Unread'|'My groups'>('All'),[creating,setCreating]=useState(false),[name,setName]=useState(''),[desc,setDesc]=useState('');
+ const unread=(g:Group)=>Math.max(0,g.messages.length-(db.user.seen[g.id]||0));
+ const groups=useMemo(()=>[...db.groups].sort((a,b)=>(b.messages.at(-1)?.date||'').localeCompare(a.messages.at(-1)?.date||'')).filter(g=>g.name.toLowerCase().includes(q.toLowerCase())||g.messages.some(m=>m.text.toLowerCase().includes(q.toLowerCase()))).filter(g=>filter==='All'||(filter==='Unread'?unread(g)>0:g.members.includes('me'))),[db.groups,db.user.seen,q,filter]);// eslint-disable-line react-hooks/exhaustive-deps
+ return <div className="wa-list">
+  <div className="wa-list-head"><h1>Chats</h1>{role==='Admin'&&<button className="wa-icon-btn" aria-label="New group" onClick={()=>setCreating(v=>!v)}>{creating?<X size={20}/>:<Plus size={20}/>}</button>}</div>
+  <label className="wa-search"><Search size={18}/><input placeholder="Search chats and messages" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search chats"/></label>
+  <div className="wa-chips">{(['All','Unread','My groups'] as const).map(f=><button key={f} className={filter===f?'on':''} onClick={()=>setFilter(f)}>{f}{f==='Unread'&&db.groups.some(g=>unread(g)>0)?' '+db.groups.filter(g=>unread(g)>0).length:''}</button>)}</div>
+  {creating&&role==='Admin'&&<form className="wa-new" onSubmit={e=>{e.preventDefault();if(!name.trim())return;const id=uid();service.mutate(d=>d.groups.push({id,name:name.trim(),description:desc.trim(),members:['me'],admins:['me'],messages:[]}));setCreating(false);setName('');setDesc('');go('group',id)}}><strong>New group</strong><input required placeholder="Group name" value={name} onChange={e=>setName(e.target.value)}/><input placeholder="Description (optional)" value={desc} onChange={e=>setDesc(e.target.value)}/><button className="btn" type="submit">Create group</button></form>}
+  <div className="wa-shortcuts"><button onClick={()=>go('prayer')}><span><HandHeart size={20}/></span>Prayer</button><button onClick={()=>go('live')}><span><Radio size={20}/></span>Live rooms</button><button onClick={()=>go('testimonies')}><span><Sparkles size={20}/></span>Testimonies</button></div>
+  <div className="wa-rows">{groups.map(g=>{const last=g.messages.at(-1),n=unread(g),joined=g.members.includes('me');return <button key={g.id} className="wa-row" onClick={()=>go('group',g.id)}>
+   <Avatar name={g.name} size={52}/>
+   <span className="wa-row-main"><span className="wa-row-top"><strong>{g.name}</strong><small className={n?'fresh':''}>{listTime(last?.date)}</small></span>
+   <span className="wa-row-bottom"><span className="wa-preview">{last?<>{last.author==='me'&&<CheckCheck size={15} className="wa-tick"/>}{last.author!=='me'&&<b>{nameOf(db,last.author).split(' ')[0]}: </b>}{last.image&&!last.text?'📷 Photo':last.text}</>:<em>{joined?'No messages yet':'Tap to join this group'}</em>}</span>{n>0&&<span className="wa-badge">{n}</span>}{!joined&&<span className="wa-join-tag">Join</span>}</span></span>
+  </button>})}{!groups.length&&<p className="wa-empty">No chats match.</p>}</div>
+  <details className="wa-directory"><summary><Users size={17}/> Members ({db.members.length}) <ChevronRight size={16}/></summary>{db.members.slice(0,12).map(m=><div className="wa-member" key={m.id}><Avatar name={m.name} size={40}/><span className="grow"><strong>{m.name}</strong><small>{m.role}</small></span><button className="wa-icon-btn" aria-label={'Call '+m.name} onClick={()=>startCall(m.name)}><Phone size={18}/></button></div>)}</details>
+ </div>
+}
+
+/* ---------------- Group conversation ---------------- */
+export function GroupChat({db,group,role,startCall}:{db:Database;group:Group;role:Role|null;startCall:(s:string)=>void}){
+ const [reply,setReply]=useState<Message|null>(null),[info,setInfo]=useState(false),[menu,setMenu]=useState<string|null>(null),[add,setAdd]=useState('');
+ const canManage=role==='Admin'||group.admins.includes('me'),joined=group.members.includes('me');
+ const list=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if((db.user.seen[group.id]||0)!==group.messages.length)service.profile(u=>{u.seen[group.id]=group.messages.length})},[group.id,group.messages.length,db.user.seen]);
+ useEffect(()=>{list.current?.scrollTo({top:list.current.scrollHeight,behavior:'smooth'})},[group.messages.length]);
+ const msgs=group.messages.filter(m=>!db.user.blocked.includes(m.author));
+ const mutateMsg=(id:string,fn:(m:Message)=>void)=>service.mutate(d=>{const m=d.groups.find(g=>g.id===group.id)?.messages.find(x=>x.id===id);if(m)fn(m)});
+ const online=group.members.filter(id=>id!=='me').slice(0,3).map(id=>nameOf(db,id).split(' ')[0]);
+ return <div className="wa-chat">
+  <button className="wa-chat-head" onClick={()=>setInfo(true)} aria-label="Group info"><Avatar name={group.name} size={42}/><span className="grow"><strong>{group.name}</strong><small>{online.join(', ')}{group.members.length>4?' +'+(group.members.length-4)+' more':''}</small></span><span className="wa-icon-btn" role="button" aria-label="Group call" onClick={e=>{e.stopPropagation();startCall(group.name)}}><Phone size={20}/></span></button>
+  <div className="wa-thread" ref={list} role="log" aria-label="Messages">
+   <div className="wa-system"><Shield size={12}/> Messages are visible to group members. Be kind and encouraging.</div>
+   {msgs.map((m,i)=>{const mine=m.author==='me',prev=msgs[i-1],newDay=!prev||dayLabel(prev.date)!==dayLabel(m.date),chain=prev&&prev.author===m.author&&!newDay,quoted=m.reply?group.messages.find(x=>x.id===m.reply):undefined;return <React.Fragment key={m.id}>
+    {newDay&&<div className="wa-day"><span>{dayLabel(m.date)}</span></div>}
+    <div className={'wa-msg'+(mine?' mine':'')+(chain?' chain':'')}>
+     {!mine&&!chain&&<Avatar name={nameOf(db,m.author)} size={30}/>}
+     <div className="wa-bubble" onClick={()=>setMenu(menu===m.id?null:m.id)}>
+      {!mine&&!chain&&<span className="wa-author" style={{color:tone(nameOf(db,m.author))}}>{nameOf(db,m.author)}</span>}
+      {quoted&&<span className="wa-quote" style={{borderColor:tone(nameOf(db,quoted.author))}}><b style={{color:tone(nameOf(db,quoted.author))}}>{nameOf(db,quoted.author)}</b>{quoted.text.slice(0,90)}</span>}
+      {m.image&&<img className="wa-photo" src={m.image} alt="Shared photo"/>}
+      {m.text&&<span className="wa-text">{fmt(m.text)}</span>}
+      <span className="wa-meta">{hhmm(m.date)}{mine&&<CheckCheck size={15} className="wa-read"/>}</span>
+      {m.reactions.length>0&&<span className="wa-react">❤️ {m.reactions.length>1?m.reactions.length:''}</span>}
+     </div>
+     {menu===m.id&&<div className="wa-menu" role="menu"><button onClick={()=>{setReply(m);setMenu(null)}}><Reply size={16}/> Reply</button><button onClick={()=>{mutateMsg(m.id,x=>{x.reactions=toggle(x.reactions,'me')});setMenu(null)}}><Heart size={16}/> {m.reactions.includes('me')?'Unlike':'Like'}</button>{mine||canManage?<button onClick={()=>{service.mutate(d=>{const g=d.groups.find(x=>x.id===group.id)!;g.messages=g.messages.filter(x=>x.id!==m.id)});setMenu(null)}}><Trash2 size={16}/> Delete</button>:null}{!mine&&<><button onClick={()=>{const reason=prompt('Why are you reporting this message?');if(reason)service.mutate(d=>d.reports.push({id:uid(),message:m.text,group:group.name,reason,resolved:false}));setMenu(null)}}><Flag size={16}/> Report</button><button onClick={()=>{service.profile(u=>{if(!u.blocked.includes(m.author))u.blocked.push(m.author)});setMenu(null)}}><Shield size={16}/> Block</button></>}</div>}
+    </div>
+   </React.Fragment>})}
+   {!msgs.length&&<div className="wa-system">No messages yet. Say hello 👋</div>}
+  </div>
+  {joined?<WaComposer db={db} reply={reply} clear={()=>setReply(null)} onSend={(t,img)=>{service.send(group.id,t,reply?.id,img);setReply(null)}}/>:<button className="wa-join" onClick={()=>service.mutate(d=>{d.groups.find(g=>g.id===group.id)!.members.push('me')})}><UserPlus size={18}/> Join group to chat</button>}
+  {info&&<div className="wa-sheet-wrap" onClick={()=>setInfo(false)}><div className="wa-sheet" onClick={e=>e.stopPropagation()} role="dialog" aria-label="Group info">
+   <span className="lr-grip"/><Avatar name={group.name} size={84}/><h2>{group.name}</h2><p className="muted">Group · {group.members.length} members</p>{group.description&&<p className="wa-desc">{group.description}</p>}
+   <div className="wa-info-actions"><button onClick={()=>startCall(group.name)}><Phone size={20}/>Call</button><button onClick={()=>{setInfo(false);(document.querySelector('.wa-input textarea') as HTMLTextAreaElement|null)?.focus()}}><Send size={20}/>Message</button>{joined&&<button onClick={()=>{service.mutate(d=>{const g=d.groups.find(x=>x.id===group.id)!;g.members=g.members.filter(x=>x!=='me')});setInfo(false)}}><LogOut size={20}/>Leave</button>}</div>
+   <h3>{group.members.length} members</h3>
+   {group.members.map(id=><div className="wa-member" key={id}><Avatar name={nameOf(db,id)} size={40}/><span className="grow"><strong>{nameOf(db,id)}</strong>{group.admins.includes(id)&&<small className="wa-admin-tag">Group admin</small>}</span>{canManage&&id!=='me'&&<><button className="text-button" onClick={()=>service.mutate(d=>{const g=d.groups.find(x=>x.id===group.id)!;g.admins=toggle(g.admins,id)})}>{group.admins.includes(id)?'Remove admin':'Make admin'}</button><button className="wa-icon-btn" aria-label={'Remove '+nameOf(db,id)} onClick={()=>service.mutate(d=>{const g=d.groups.find(x=>x.id===group.id)!;g.members=g.members.filter(m=>m!==id);g.admins=g.admins.filter(m=>m!==id)})}><Trash2 size={16}/></button></>}</div>)}
+   {canManage&&<div className="wa-add"><select aria-label="Add member" value={add} onChange={e=>setAdd(e.target.value)}><option value="">Add a member…</option>{db.members.filter(m=>!group.members.includes(m.id)).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select><button className="btn" disabled={!add} onClick={()=>{service.mutate(d=>d.groups.find(g=>g.id===group.id)!.members.push(add));setAdd('')}}>Add</button></div>}
+  </div></div>}
+ </div>
+}
+
+function WaComposer({db,reply,clear,onSend}:{db:Database;reply:Message|null;clear:()=>void;onSend:(t:string,img?:string)=>void}){
+ const [text,setText]=useState(''),[image,setImage]=useState<string>(),[tools,setTools]=useState(false);
+ const ta=useRef<HTMLTextAreaElement>(null);
+ useEffect(()=>{const t=ta.current;if(t){t.style.height='0';t.style.height=Math.min(120,t.scrollHeight)+'px'}},[text]);
+ const send=()=>{if(!text.trim()&&!image)return;onSend(text.trim(),image);setText('');setImage(undefined);setTools(false)};
+ const wrap=(m:string)=>setText(x=>x?m+x+m:m+'text'+m);
+ return <div className="wa-compose">
+  {reply&&<div className="wa-replying"><span style={{borderColor:tone(nameOf(db,reply.author))}}><b style={{color:tone(nameOf(db,reply.author))}}>{nameOf(db,reply.author)}</b>{reply.text.slice(0,80)}</span><button aria-label="Cancel reply" onClick={clear}><X size={18}/></button></div>}
+  {image&&<div className="wa-replying"><img src={image} alt="Attachment preview"/><button aria-label="Remove photo" onClick={()=>setImage(undefined)}><X size={18}/></button></div>}
+  {tools&&<div className="wa-tools"><button onClick={()=>wrap('**')} aria-label="Bold"><Bold size={18}/></button><button onClick={()=>wrap('*')} aria-label="Italic"><Italic size={18}/></button><select aria-label="Mention a member" value="" onChange={e=>setText(t=>t+(t&&!t.endsWith(' ')?' ':'')+'@'+e.target.value+' ')}><option value="">@ Mention</option>{db.members.map(m=><option key={m.id} value={m.name}>{m.name}</option>)}</select><label className="wa-attach" aria-label="Attach photo"><ImageIcon size={18}/><input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024)return alert('Choose an image under 5 MB.');const r=new FileReader();r.onload=()=>setImage(String(r.result));r.readAsDataURL(f)}}/></label></div>}
+  <div className="wa-input-row"><div className="wa-input"><button className="wa-plain" aria-label="More options" aria-expanded={tools} onClick={()=>setTools(v=>!v)}>{tools?<X size={20}/>:<Smile size={20}/>}</button><textarea ref={ta} rows={1} aria-label="Message" placeholder="Message" value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(pointer:fine)').matches){e.preventDefault();send()}}}/><label className="wa-plain" aria-label="Attach photo"><Plus size={20}/><input type="file" accept="image/*" hidden onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024)return alert('Choose an image under 5 MB.');const r=new FileReader();r.onload=()=>setImage(String(r.result));r.readAsDataURL(f)}}/></label></div>
+  <button className="wa-send" aria-label={text.trim()||image?'Send message':'Voice notes are not available in the prototype'} onClick={()=>{if(text.trim()||image)send()}}>{text.trim()||image?<Send size={20}/>:<Mic size={20}/>}</button></div>
+ </div>
+}
+
+/* ---------------- Prayer ---------------- */
+export function PrayerPage({db,go}:{db:Database;go:Go}){
+ const [tab,setTab]=useState<'Requests'|'Answered'|'Prayer chain'>('Requests'),[body,setBody]=useState(''),[anon,setAnon]=useState(false),[open,setOpen]=useState(false);
+ const all=db.prayers,list=all.filter(p=>tab==='Answered'?p.answered:!p.answered);
+ const prayedCount=all.reduce((n,p)=>n+p.prayed.length,0),answered=all.filter(p=>p.answered).length;
+ const pray=(id:string,has:boolean)=>{if(!has)service.recordActivity('Prayer',id);service.mutate(d=>{const a=d.prayers.find(x=>x.id===id)!;a.prayed=toggle(a.prayed,'me')})};
+ const mySlots=db.user.slots;
+ return <div className="pr-page">
+  <section className="pr-hero"><div><span className="pr-kicker"><HandHeart size={14}/> PRAYER WALL</span><h1>Pray together</h1><p>“The prayer of a righteous person is powerful and effective.” James 5:16</p></div>
+   <div className="pr-stats"><span><b>{all.filter(p=>!p.answered).length}</b>Requests</span><span><b>{prayedCount}</b>Prayers</span><span><b>{answered}</b>Answered</span></div></section>
+  <button className="pr-live" onClick={()=>go('room','prayer')}><span className="pr-live-dot"/><span className="grow"><strong>Live prayer room</strong><small>Join the prayer circle now</small></span><span className="pr-join">Join</span></button>
+  <div className="pr-tabs" role="tablist">{(['Requests','Answered','Prayer chain'] as const).map(t=><button key={t} role="tab" aria-selected={tab===t} className={tab===t?'on':''} onClick={()=>setTab(t)}>{t}</button>)}</div>
+  {tab!=='Prayer chain'?<>
+   {tab==='Requests'&&(open?<form className="pr-compose" onSubmit={e=>{e.preventDefault();if(!body.trim())return;service.mutate(d=>d.prayers.unshift({id:uid(),author:anon?'Anonymous':'me',body:body.trim(),answered:false,prayed:[]}));setBody('');setOpen(false)}}><textarea autoFocus required maxLength={600} placeholder="What would you like the church to pray about?" value={body} onChange={e=>setBody(e.target.value)}/><div className="pr-compose-bar"><label className="pr-anon"><input type="checkbox" checked={anon} onChange={e=>setAnon(e.target.checked)}/> Post anonymously</label><button type="button" className="text-button" onClick={()=>setOpen(false)}>Cancel</button><button className="pr-post" type="submit" disabled={!body.trim()}><Send size={16}/> Post</button></div></form>
+   :<button className="pr-ask" onClick={()=>setOpen(true)}><span className="pr-ask-icon"><Plus size={20}/></span>Share a prayer request</button>)}
+   <div className="pr-grid">{list.map(p=>{const mine=p.author==='me'||p.author==='Anonymous',has=p.prayed.includes('me'),who=p.author==='me'?db.user.name==='Demo Guest'?'You':db.user.name:nameOf(db,p.author);return <article key={p.id} className={'pr-card'+(p.answered?' answered':'')}>
+    <div className="pr-card-head">{p.author==='Anonymous'?<span className="wa-avatar pr-anon-av" style={{width:30,height:30}}>🙏</span>:<Avatar name={who} size={30}/>}<span className="grow"><strong>{p.author==='Anonymous'?'Anonymous':who}</strong><small>{p.answered?'Prayer answered · Praise God!':'Prayer request'}</small></span>{p.answered&&<span className="pr-badge"><Check size={13}/> Answered</span>}</div>
+    <p>{p.body}</p>
+    <div className="pr-card-foot"><button className={'pr-pray'+(has?' on':'')} aria-pressed={has} onClick={()=>pray(p.id,has)}><HandHeart size={15}/> {has?'Prayed':'Pray'}{p.prayed.length>0&&<b>{p.prayed.length}</b>}</button>{mine&&<button className="text-button" onClick={()=>service.mutate(d=>{const a=d.prayers.find(x=>x.id===p.id)!;a.answered=!a.answered})}>{p.answered?'Reopen':'Answered?'}</button>}</div>
+   </article>})}</div>
+   {!list.length&&<div className="v2-empty"><HandHeart size={32}/><h3>{tab==='Answered'?'No answered prayers yet':'No open requests'}</h3><p>{tab==='Answered'?'Testimonies of answered prayer will appear here.':'Be the first to share a request.'}</p></div>}
+  </>:<>
+   <div className="pr-chain-intro"><Clock size={18}/><p>Take a one-hour slot so the church is covered in prayer around the clock. {mySlots.length?'You have '+mySlots.length+' slot'+(mySlots.length>1?'s':'')+'.':''}</p></div>
+   <div className="pr-slots">{Array.from({length:24},(_,i)=>{const slot=String(i).padStart(2,'0')+':00';const covered=i%3===0;const mine=mySlots.includes(slot);return <button className={mine?'mine':covered?'covered':''} key={slot} aria-pressed={mine} onClick={()=>service.profile(u=>{u.slots=toggle(u.slots,slot)})}><strong>{slot}</strong><small>{mine?'Yours':covered?'Covered':'Open'}</small></button>})}</div>
+  </>}
+ </div>
+}
