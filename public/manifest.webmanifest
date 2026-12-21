@@ -1,0 +1,23 @@
+{
+  "name": "The Menorah (Prototype)",
+  "short_name": "Menorah",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#112519",
+  "theme_color": "#112519",
+  "icons": [
+    {
+      "src": "/menorah.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

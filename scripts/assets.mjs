@@ -1,0 +1,7 @@
+import fs from 'node:fs';import sharp from 'sharp';
+const mkdir=p=>fs.mkdirSync(p,{recursive:true});mkdir('public/bible');mkdir('public/audio');mkdir('public/pdf');
+async function fetchFile(url){const r=await fetch(url);if(!r.ok)throw Error('Source download failed: '+url+' '+r.status);return Buffer.from(await r.arrayBuffer())}
+if(!fs.existsSync('public/menorah.png')){const bytes=await fetchFile('https://play-lh.googleusercontent.com/2UaSbLy8hJWgkHQgbFQ_6SUlsN2LApCwhy5eQgnfUfMUSQodUslEmrsT2K3ya8NNKAQK9ho2lZ8Dj8ELLBcxKA=w512-h512');fs.writeFileSync('public/menorah.png',bytes)}
+await sharp('public/menorah.png').resize(192,192).png().toFile('public/icon-192.png');
+const names=('Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalms|Proverbs|Ecclesiastes|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation').split('|');
+for(const version of ['KJV','WEB']){const dst='public/bible/'+version+'.json';if(!fs.existsSync(dst)){const raw=JSON.parse((await fetchFile('https://raw.githubusercontent.com/aaranda14/bible_databases/master/json/t_'+version.toLowerCase()+¶»§q«^

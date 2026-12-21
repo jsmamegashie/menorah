@@ -1,0 +1,7 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const url=process.argv[2]||'http://127.0.0.1:3000';const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],...(process.argv[3]?{executablePath:process.argv[3]}:{})});
+const ctx=await browser.newContext({viewport:{width:360,height:800}});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));const click=async name=>page.getByRole('button',{name,exact:typeof name==='string'}).first().click();const explore=async name=>{await page.locator('nav').getByRole('button',{name:'Explore'}).click();await page.getByRole('button',{name}).first().click()};const check=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+try{
+ await page.goto(url);await click('Continue as Member');await click('Enter The Menorah');await explore(/^Scripture memory/);await page.getByText('JOHN 15:5 Â· WEB',{exact:true}).waitFor();await click('Hide verse & practise');await click('Reveal verse');await click('Mark memorized');await page.getByText('1 verses marked as learned.').waitFor();await click('Next verse');console.log('PASS Verified scripture memory and saved progress');
+ await explore(/^Challenges/);await click('Join challenge');await click('Mark today complete');await page.getByText('1 of 7 days',{exact:true}).waitFor();console.log('PASS Challenge progress');
+ await explore(/^Celebrations/);await page.g¶»§q«^
