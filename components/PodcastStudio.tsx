@@ -35,8 +35,7 @@ export function PodcastStudio({db,go,notify}:{db:Database;go:Go;notify:(s:string
  const next=sessions.find(s=>s.status==='Scheduled'||s.status==='Draft');
  const publishRecording=(s:PodcastSession)=>{if(!s.recording)return;admin();const item:Content={id:'podrec-'+s.id+'-'+s.recording.id,title:s.title,body:(s.description||'')+' Recorded live on '+new Date(s.startedAt||s.scheduledFor).toLocaleDateString('en-GH')+'. Prototype: this plays a demo tone until a real recording service is connected.',date:new Date().toISOString().slice(0,10),published:true,series:'Podcast recordings',speaker:db.members.find(m=>m.id===s.host)?.name||brand.name,topic:'Podcast',artwork:s.cover,duration:s.recording.minutes*60,parts:['Full session']};service.publish('sermons',item);update(s.id,p=>{if(p.recording)p.recording.publishedContentId=item.id});notify('Recording published to the Library')};
  return <div className="m3-admin-block studio-admin">
-  <div className="between"><h2><Radio size={20}/> Podcast Studio</h2><button className="btn secondary" onClick={()=>setEditing('new')}><Plus size={17}/> New session</button></div>
-  <p className="m3-proto"><Info size={15}/> Prototype: going live opens the simulated live room. No audio is broadcast to members’ phones until a streaming service (for example LiveKit) is connected.</p>
+  <div className="ps-head"><div><small>Admin</small><h2>Podcast Studio</h2></div><button className="ps-new" onClick={()=>setEditing('new')}><Plus size={17}/> New session</button></div>
   {live?<div className="studio-live-card">
    <div className="studio-live-top"><span className="studio-on-air"><i/> LIVE</span><strong>{String(Math.floor(elapsed/3600)).padStart(2,'0')}:{String(Math.floor(elapsed/60)%60).padStart(2,'0')}:{String(elapsed%60).padStart(2,'0')}</strong></div>
    <h3>{live.title}</h3>
@@ -47,14 +46,15 @@ export function PodcastStudio({db,go,notify}:{db:Database;go:Go;notify:(s:string
    {room&&(room.gifts||[]).length>0&&<details className="m3-more"><summary>Gifts received ({room.gifts!.length})</summary>{room.gifts!.slice(-12).reverse().map(g=><div className="m3-row" key={g.id}><span className="grow"><strong>{g.sender==='me'?db.user.name:db.members.find(x=>x.id===g.sender)?.name||'Guest'}</strong><small>{GIFT_CATALOG.find(x=>x.id===g.giftId)?.name||'Gift'} · {g.tokens||tokensFor(g.giftId)} tokens</small></span></div>)}</details>}
   </div>
   :<button className="studio-go-live" onClick={()=>setSetup(true)}>
-   <span className="studio-go-icon"><Radio size={30}/></span><span><strong>START PODCAST / GO LIVE</strong><small>{next?'Next: '+next.title+' · '+when(next.scheduledFor):'Start a new livestream now'}</small></span>
+   <span className="studio-go-icon"><Radio size={26}/></span><span className="grow"><strong>Go live now</strong><small>Start a podcast or livestream</small></span><ChevronRight size={20}/>
   </button>}
+  {!live&&next&&<div className="ps-next"><img src={next.cover} alt=""/><span className="grow"><small>Next up</small><strong>{next.title}</strong><em>{when(next.scheduledFor)}</em></span><button onClick={()=>{goLive(next);notify(next.title+' is live');go('room','live')}}><Radio size={15}/> Start</button></div>}
   {setup&&<LiveSetup suggested={next} onClose={()=>setSetup(false)} onStarted={()=>{setSetup(false);go('room','live')}} notify={notify}/>}
   <details className="m3-card studio-bg" open={!!live}><summary><strong>Live room background</strong><small>Change what listeners see behind the room</small></summary>{room&&<RoomBackgroundPicker value={room.background} onChange={background=>{try{admin()}catch{return}service.mutate(d=>{const r=d.rooms.find(x=>x.id==='live');if(r)r.background=background});notify(background?'Background updated for everyone in the room':'Default background restored')}}/>}</details>
-  <h3>Sessions</h3>
+  <div className="ps-h"><h3>Sessions</h3><small>{sessions.length}</small></div>
   {sessions.map(s=><div className={'studio-session '+s.status.toLowerCase()} key={s.id}>
    <img src={s.cover} alt="" loading="lazy"/>
-   <div className="grow"><strong>{s.title}</strong><small>{s.status} · {s.status==='Ended'?(s.recording?s.recording.minutes+' min · '+s.peakListeners+' peak listeners':'Ended'):when(s.scheduledFor)}</small>
+   <div className="grow"><span className={'ps-pill '+s.status.toLowerCase()}>{s.status}</span><strong>{s.title}</strong><small>{s.status==='Ended'?(s.recording?s.recording.minutes+' min · '+s.peakListeners+' peak listeners':'Ended'):when(s.scheduledFor)}</small>
     <div className="studio-session-actions">
      {(s.status==='Scheduled'||s.status==='Draft')&&!live&&<button className="text-button strong" onClick={()=>{goLive(s);notify(s.title+' is live');go('room','live')}}><Radio size={15}/> Go live</button>}{s.visibility==='Unlisted'&&<span className="m3-status">Unlisted</span>}
      {s.status!=='Live'&&<button className="text-button" onClick={()=>setEditing(s)}>Edit</button>}
@@ -106,7 +106,7 @@ export function PodcastSessions({db,go,isAdmin}:{db:Database;go:Go;isAdmin:boole
 
 /** Admin "Start New Livestream" flow: information, visibility, then Start Now. */
 export function LiveSetup({suggested,onClose,onStarted,notify}:{suggested?:PodcastSession;onClose:()=>void;onStarted:()=>void;notify:(s:string)=>void}){
- const [step,setStep]=useState<'start'|'menu'|'info'|'visibility'>('start');
+ const [step,setStep]=useState<'start'|'menu'|'info'|'visibility'>('menu');
  const [title,setTitle]=useState(suggested?.title||''),[about,setAbout]=useState(suggested?.description||''),[visibility,setVisibility]=useState<'Public'|'Unlisted'>(suggested?.visibility||'Public');
  const start=()=>{if(!title.trim()){setStep('info');return notify('Add a live title')}try{admin()}catch{return notify('Only admins can go live')}
   const s:PodcastSession=suggested?{...suggested,title:title.trim(),description:about.trim(),visibility}:{id:'pod-'+uid(),title:title.trim(),description:about.trim(),cover:COVERS[0],host:'me',status:'Scheduled',scheduledFor:new Date().toISOString(),peakListeners:0,giftsEnabled:true,commentsEnabled:true,visibility};
@@ -114,7 +114,7 @@ export function LiveSetup({suggested,onClose,onStarted,notify}:{suggested?:Podca
  const head=(t:string)=><div className="lr-sheet-head"><button aria-label="Back" onClick={()=>setStep('menu')}><ArrowLeft size={22}/></button><h2>{t}</h2><span/></div>;
  return <div className="lr-modal-wrap sheet" role="dialog" aria-modal="true" aria-label="Start a livestream" onClick={onClose}><div className="lr-sheet" onClick={e=>e.stopPropagation()}><span className="lr-grip"/>
   {step==='start'&&<button className="ls-start" onClick={()=>setStep('menu')}>Start New Livestream<span className="ls-start-icon"><Play size={20} fill="currentColor"/><Settings2 size={13}/></span></button>}
-  {step==='menu'&&<><button className="ls-row" onClick={()=>setStep('info')}><Radio size={30}/><span className="grow"><strong>Live Stream Information</strong><small>{title||'Add a title'}</small></span><ChevronRight size={22}/></button>
+  {step==='menu'&&<><div className="ls-title"><span className="ls-title-icon"><Radio size={22}/></span><span><h2>Go live</h2><small>Check the details, then start.</small></span></div><button className="ls-row" onClick={()=>setStep('info')}><Radio size={30}/><span className="grow"><strong>Live Stream Information</strong><small>{title||'Add a title'}</small></span><ChevronRight size={22}/></button>
    <button className="ls-row" onClick={()=>setStep('visibility')}><SunMedium size={30}/><span className="grow"><strong>Visibility</strong><small>{visibility}</small></span><ChevronRight size={22}/></button>
    <button className="ls-go" onClick={start}>Start Now</button></>}
   {step==='info'&&<>{head('Livestream Information')}<label className="ls-field"><span>Live Title</span><input value={title} maxLength={80} placeholder="Live Title" onChange={e=>setTitle(e.target.value)}/></label><label className="ls-field"><span>About this livestream</span><textarea value={about} maxLength={500} placeholder="About this livestream" onChange={e=>setAbout(e.target.value)}/></label><button className="ls-go" onClick={start}>Start Now</button></>}
