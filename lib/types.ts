@@ -32,7 +32,7 @@ export interface Report {id:string;message:string;group:string;reason:string;res
 export interface Note {id:string;title:string;text:string}
 export interface JournalEntry {id:string;title:string;body:string;date:string;answered:boolean}
 export interface PastoralQuestion {id:string;topic:string;text:string;anonymous:boolean;date:string;answer?:string}
-export interface MinistryRequest {id:string;type:'Volunteer'|'Pastoral care'|'New believer';name:string;detail:string;date:string;status:'Submitted'|'Contacted'|'Completed'}
+export interface MinistryRequest {id:string;type:'Volunteer'|'Pastoral care'|'New believer'|'Healing & miracle';name:string;detail:string;date:string;slot?:string;mode?:string;session?:string;phone?:string;status:'Submitted'|'Contacted'|'Completed'}
 export interface DemoOrder {id:string;items:{name:string;quantity:number;price:number}[];date:string;total:number;status?:'Placed'|'Ready for pickup'|'Completed'|'Cancelled'}
 export type ActivityKind = "Watch"|"Listen"|"Read"|"Prayer"|"Quiz"|"Discipleship"|"Challenge";
 export interface ActivityEntry {kind:ActivityKind;id:string;date:string}

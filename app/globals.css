@@ -2870,3 +2870,157 @@ label.wa-search{display:flex!important;flex-direction:row!important;grid-templat
 .pr-stats b{font-size:20px}.pr-stats span{padding:8px}
 .scripture-reader,.main{overflow-x:clip}
 .pr-grid .pr-card-foot{flex-wrap:nowrap}.pr-grid .pr-card-head small{display:none}
+
+/* ===== Ask Rev. Dr. Seth ===== */
+.ap-page{display:grid;gap:14px}
+.ap-hero{display:grid;gap:14px;padding:18px 16px;border-radius:26px;background:radial-gradient(110% 120% at 100% 0%,#ccfa352b,transparent 55%),linear-gradient(160deg,#1f4a2e,#122a1c);border:1px solid #ccfa352e}
+.ap-hero-top{display:flex;gap:14px;align-items:center}
+.ap-pastor{position:relative;width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:#ccfa35;color:#0b1a11;box-shadow:0 0 0 4px #ccfa3526}
+.ap-pastor i{position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;background:#3ddc84;border:3px solid #173a25}
+.ap-kicker{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#ccfa35}
+.ap-hero h1{margin:4px 0 2px;font-size:25px;line-height:1.1}.ap-hero p{margin:0;color:#c9d8c4;font-size:13.5px}
+.ap-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ap-stats span{display:grid;padding:8px 10px;border-radius:14px;background:#06120c66;font-size:11px;font-weight:700;color:#a7bcac;text-transform:uppercase;letter-spacing:.06em}.ap-stats b{font-size:20px;color:#fff;letter-spacing:0}
+.ap-cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:99px;background:#ccfa35;color:#0b1a11;font:inherit;font-weight:800;cursor:pointer}
+.ap-admin{display:flex;gap:8px;align-items:center;margin:0;padding:10px 14px;border-radius:14px;background:#e8b54d22;color:#f2d58f;font-size:13px}
+.ap-tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:99px;background:#16301f}
+.ap-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:99px;background:transparent;color:#a7bcac;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.ap-tabs button.on{background:#ccfa35;color:#0b1a11}
+.ap-tabs b{min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font-size:11px;background:#ffffff1f}
+.ap-search{display:flex!important;align-items:center;gap:10px;padding:0 16px;min-height:46px;border-radius:99px;background:#1c3426;color:#9fb59a}
+.ap-search input{flex:1;border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important;color:#f4f8ee;min-height:44px}
+.ap-chips,.ap-topics{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.ap-topics{flex-wrap:wrap;overflow:visible}
+.ap-chips button,.ap-topics button,.ap-who button{flex:none;border:1px solid #ffffff14;border-radius:99px;padding:6px 12px;background:#16301f;color:#c9d8c4;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+.ap-chips button.on,.ap-topics button.on,.ap-who button.on{background:#ccfa3529;border-color:#ccfa3566;color:#ccfa35}
+.ap-list{display:grid;gap:10px}
+.ap-card{display:grid;gap:10px;padding:14px;border-radius:20px;background:#16301f;border:1px solid #ffffff0d}
+.ap-q{display:grid;gap:5px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ap-q small{display:flex;align-items:center;gap:6px;color:#9fb59a;font-size:11.5px}
+.ap-tag{padding:2px 8px;border-radius:99px;background:#ccfa351f;color:#ccfa35;font-weight:750}
+.ap-q strong{font-size:15px;line-height:1.4}
+.ap-a{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:4px 16px 16px 16px;background:#0e1f15;border-left:3px solid #ccfa35}
+.ap-a small{display:block;font-size:11px;color:#ccfa35;font-weight:700;margin-bottom:3px}
+.ap-a p{margin:0;font-size:14px;line-height:1.55;color:#dfe9da}
+.ap-list .ap-card:not(.open) .ap-a p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ap-mini{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#ccfa35;color:#0b1a11}
+.ap-more{justify-self:start;border:0;background:transparent;color:#ccfa35;font:inherit;font-size:12.5px;font-weight:700;padding:0;cursor:pointer}
+.ap-pending{justify-self:start;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#f2d58f;background:#e8b54d22;padding:4px 10px;border-radius:99px}
+.ap-compose{display:grid;gap:12px;padding:14px;border-radius:22px;background:#16301f;border:1px solid #ccfa3540}
+.ap-compose textarea{min-height:120px;border-radius:16px;font-size:15px}
+.ap-similar{display:grid;gap:6px;padding:10px;border-radius:14px;background:#0e1f15}
+.ap-similar small{display:flex;gap:5px;align-items:center;color:#ccfa35;font-weight:700}
+.ap-similar button{border:0;background:transparent;color:#dfe9da;text-align:left;font:inherit;font-size:13px;text-decoration:underline;text-decoration-color:#ccfa3566;padding:0;cursor:pointer}
+.ap-who{display:flex;gap:6px}.ap-who button{display:inline-flex;align-items:center;gap:5px}
+.ap-note{margin:0;font-size:12px;color:#9fb59a}
+.ap-send{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:99px;background:#ccfa35;color:#0b1a11;font:inherit;font-weight:800;cursor:pointer}.ap-send:disabled{opacity:.5}
+.ap-empty{display:grid;justify-items:center;gap:8px;padding:28px 16px;border-radius:20px;background:#16301f;color:#9fb59a;text-align:center}.ap-empty p{margin:0}
+.ap-empty button{border:0;border-radius:99px;padding:10px 18px;background:#ccfa35;color:#0b1a11;font:inherit;font-weight:800;cursor:pointer}
+
+/* ===== Bible games: play alone or challenge ===== */
+.duel-wrap{position:fixed;inset:0;z-index:85;background:#020a06b8;display:flex;align-items:flex-end;justify-content:center}
+.duel-sheet{width:min(560px,100%);max-height:86dvh;overflow:auto;display:grid;gap:10px;padding:12px 18px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#11241a;animation:pfUp .25s}
+.duel-sheet h2{margin:6px 0 0;text-align:center}.duel-sheet>.muted{margin:0 0 4px;text-align:center}
+.duel-sheet .lr-grip{justify-self:center}
+.duel-option{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;border:1px solid #ffffff12;background:#16301f;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.duel-option>span:first-child{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:#ccfa351f;color:#ccfa35}
+.duel-option .grow{display:grid;gap:2px}.duel-option small{color:#9fb59a;font-size:12.5px}
+.duel-peers{display:grid;max-height:50dvh;overflow:auto}
+.duel-peers button{display:flex;align-items:center;gap:12px;padding:8px 4px;border:0;border-bottom:1px solid #ffffff0d;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.duel-av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#ccfa3526;color:#ccfa35}
+.duel-send{font-size:12.5px;font-weight:800;color:#0b1a11;background:#ccfa35;padding:5px 12px;border-radius:99px}
+.duel-wait{display:grid;justify-items:center;gap:6px;padding:20px 0;text-align:center}.duel-wait p{margin:0;color:#9fb59a}
+.duel-spin{width:46px;height:46px;border-radius:50%;border:4px solid #ccfa3533;border-top-color:#ccfa35;animation:duelSpin .9s linear infinite}
+@keyframes duelSpin{to{transform:rotate(360deg)}}
+.duel-invite{display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:linear-gradient(160deg,#21402c,#173123);border:1px solid #ccfa3540;margin-bottom:14px}
+.duel-invite .grow{display:grid;min-width:0}.duel-invite strong{font-size:14px}.duel-invite small{color:#9fb59a;font-size:12px}
+.duel-accept,.duel-decline{border:0;border-radius:99px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.duel-accept{background:#ccfa35;color:#0b1a11}.duel-decline{background:#ffffff10;color:#c9d8c4}
+.duel-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:12px;border-radius:18px;background:#16301f;border:1px solid #ffffff12}
+.duel-strip span{display:flex;align-items:center;gap:10px}.duel-strip b{font-size:13px;color:#c9d8c4}.duel-strip strong{font-size:24px}
+.duel-strip .me strong{color:#ccfa35}.duel-strip .vs{font-size:11px;font-weight:900;letter-spacing:.12em;color:#0b1a11;background:#ccfa35;padding:4px 8px;border-radius:8px}
+.duel-result{display:grid;gap:2px;justify-items:center;padding:12px;margin:6px 0;border-radius:18px;background:#16301f}
+.duel-result.win{background:#ccfa35;color:#0b1a11}.duel-result strong{font-size:17px}.duel-result span{font-size:13px;opacity:.8}
+
+/* ===== Healing & miracle line ===== */
+.hl-page{display:grid;gap:14px}
+.hl-hero{display:grid;gap:6px;padding:20px 16px;border-radius:26px;background:radial-gradient(110% 120% at 100% 0%,#ccfa352b,transparent 55%),linear-gradient(160deg,#1f4a2e,#122a1c);border:1px solid #ccfa352e}
+.hl-kicker{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#ccfa35}
+.hl-hero h1{margin:2px 0;font-size:27px;line-height:1.1}.hl-hero p{margin:0;color:#c9d8c4;font-size:14px;line-height:1.5}
+.hl-hero blockquote{margin:6px 0 0;padding-left:10px;border-left:3px solid #ccfa35;font-style:italic;color:#e6f5c4;font-size:13px}
+.hl-done{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:#ccfa35;color:#0b1a11}
+.hl-done .grow{display:grid}.hl-done small{font-size:12.5px}.hl-done button{border:0;background:transparent;color:inherit}
+.hl-form{display:grid;gap:10px;padding:16px;border-radius:24px;background:#16301f;border:1px solid #ffffff0d}
+.hl-form h3{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14.5px}
+.hl-form h3 span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#ccfa35;color:#0b1a11}
+.hl-sessions{display:grid;gap:8px}
+.hl-sessions button,.hl-modes button,.hl-days button,.hl-slots button{border:1px solid #ffffff14;background:#0e1f15;color:#eef5ea;font:inherit;cursor:pointer;transition:all .15s}
+.hl-sessions button{display:grid;gap:2px;text-align:left;padding:11px 14px;border-radius:16px}.hl-sessions small{color:#9fb59a;font-size:12px}
+.hl-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hl-modes button{display:grid;justify-items:center;gap:5px;padding:12px 4px;border-radius:16px;font-size:12.5px;font-weight:650}
+.hl-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hl-days button{flex:none;display:grid;justify-items:center;width:58px;padding:8px 0;border-radius:16px}.hl-days strong{font-size:19px}.hl-days small{font-size:11px;color:#9fb59a}
+.hl-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hl-slots button{min-height:40px;border-radius:12px;font-weight:700;font-size:14px}
+.hl-slots button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.hl-form button.on{background:#ccfa35;border-color:#ccfa35;color:#0b1a11}.hl-form button.on small{color:#0b1a11b3}
+.hl-fields{display:grid;gap:8px}
+.hl-form textarea{min-height:90px;border-radius:14px}
+.hl-book{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:4px;border:0;border-radius:99px;background:#ccfa35;color:#0b1a11;font:inherit;font-weight:800;cursor:pointer}.hl-book:disabled{opacity:.5;cursor:not-allowed}
+.hl-note{margin:0;font-size:11.5px;color:#9fb59a;text-align:center}
+.hl-mine{display:grid;gap:10px}.hl-mine h2{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:18px}
+.hl-mine h2 b{font-size:12px;padding:2px 8px;border-radius:99px;background:#ccfa3526;color:#ccfa35}
+.hl-booking{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;background:#16301f;border:1px solid #ffffff0d}
+.hl-when{width:48px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;align-content:center;background:#ccfa351f;color:#ccfa35}
+.hl-when strong{font-size:19px;line-height:1}.hl-when small{font-size:11px}
+.hl-booking .grow{display:grid;gap:2px;min-width:0}.hl-booking .grow small{display:flex;align-items:center;gap:4px;color:#9fb59a;font-size:12px}
+.hl-booking p{margin:2px 0 0;font-size:13.5px;color:#dfe9da;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hl-side{display:grid;gap:6px;justify-items:end}
+.hl-status{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:#e8b54d26;color:#f2d58f}
+.s-contacted .hl-status{background:#ccfa35;color:#0b1a11}.s-completed .hl-status{background:#ffffff14;color:#c9d8c4}
+.hl-side button{border:0;background:transparent;color:#ff9b8f;font:inherit;font-size:12px;font-weight:700;padding:0}
+.hl-side select{min-height:32px;font-size:12px;padding:0 6px}
+.hl-empty{margin:0;color:#9fb59a}
+
+/* ===================================================================
+   HOME FEEL: softer, warmer, more welcoming layer across the whole app
+   =================================================================== */
+.app-shell.v2.dark{
+ --paper:#132a1e!important;--card:#1c3828;--soft:#26473a;--line:#ffffff12;--muted:#b7c9bb;
+ --home-cream:#f6efdc;--home-warm:#f2d58f;--home-glow:#ccfa3514;
+ --soft-shadow:0 1px 0 #ffffff0a inset,0 8px 24px #04100a40;
+ font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;
+ background:radial-gradient(120% 60% at 0% 0%,#1d4430 0%,transparent 55%),radial-gradient(90% 50% at 100% 100%,#24391a 0%,transparent 60%),#132a1e!important;
+ background-attachment:fixed!important;
+}
+.app-shell.v2.dark .main{background:transparent!important}
+.app-shell.v2.dark button,.app-shell.v2.dark input,.app-shell.v2.dark textarea,.app-shell.v2.dark select{font-family:inherit}
+.app-shell.v2.dark h1,.app-shell.v2.dark h2{letter-spacing:-.02em}
+.app-shell.v2.dark .editorial-heading h1,.app-shell.v2.dark .v2-heading h1,.pr-hero h1,.ap-hero h1,.hl-hero h1,.scripture-reader .scripture-chapter-heading h1{font-family:Fraunces,Georgia,serif!important;font-weight:600;letter-spacing:-.01em}
+/* header: frosted and calm */
+.app-shell.v2.dark .header{background:#132a1ecc!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid #ffffff0d!important}
+/* cards: rounder, gentler depth, warm hairline */
+.app-shell.v2.dark :is(.m3-card,.v2-panel,.panel,.card,.pr-card,.ap-card,.hl-form,.hl-booking,.rh-card,.wa-new,.wa-directory,.pr-compose,.ap-compose,.game-category,.v2-tile,.explore-tile,.devotion-feature,.event-card){border-radius:24px!important;border-color:#ffffff10!important;box-shadow:var(--soft-shadow)}
+.app-shell.v2.dark :is(.pr-hero,.ap-hero,.hl-hero){border-radius:28px!important;box-shadow:0 14px 34px #04100a55}
+/* the hand-rolled dark surfaces get the same softer tone */
+.app-shell.v2.dark :is(.pr-card,.ap-card,.hl-form,.hl-booking,.duel-option,.ap-empty,.pr-tabs,.ap-tabs,.wa-shortcuts button,.pr-slots button){background-color:#1c3828}
+.app-shell.v2.dark :is(.wa-search,.ap-search,.wa-input,.wa-chips button,.ap-chips button){background-color:#21402f}
+/* primary buttons: warm glow, soft press */
+.app-shell.v2.dark :is(.v2-primary,.pr-post,.ap-cta,.ap-send,.hl-book,.wa-send,.pr-join,.duel-accept,.ap-empty button){box-shadow:0 6px 18px #ccfa3530;transition:transform .12s ease,box-shadow .2s ease}
+.app-shell.v2.dark button:active:not(:disabled){transform:scale(.97)}
+/* inputs: pillowy */
+.app-shell.v2.dark :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){border-radius:16px;background:#0f2218;border-color:#ffffff14}
+.app-shell.v2.dark :is(input,textarea,select):focus{border-color:#ccfa3588!important;box-shadow:0 0 0 4px #ccfa351c!important;outline:none}
+/* nav dock: softer glass */
+.app-shell.v2.dark .notch-nav{box-shadow:0 -4px 30px #04100a66!important}
+/* gentle entrance for every screen */
+.app-shell.v2.dark .main>*{animation:homeIn .32s ease both}
+@keyframes homeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.app-shell.v2.dark .main>*{animation:none}}
+/* body copy: easier reading */
+.app-shell.v2.dark p{line-height:1.6}
+.app-shell.v2.dark small{color:var(--muted)}
+/* warm welcome greeting on home */
+.app-shell.v2.dark .header-brand strong{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:0}
+.app-shell.v2.dark .wa-chat{background:transparent}
+.ap-search,.wa-search{flex-direction:row!important;margin:0!important}.hl-days button.on small{color:#0b1a11b3!important}

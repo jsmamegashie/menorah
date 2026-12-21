@@ -1,6 +1,6 @@
 'use client';
 import React,{useMemo,useState} from 'react';
-import {Download,Trash2,ImagePlus,MapPin,CalendarDays,Users,Plus,X,ShoppingBag,BookOpen,NotebookPen,Shirt,Ticket,Package,Search,MessageCircle,CheckCircle2,Send,EyeOff,Eye,Pencil,ChevronRight,Images} from 'lucide-react';
+import {Download,Trash2,ImagePlus,MapPin,CalendarDays,Users,Plus,X,ShoppingBag,BookOpen,NotebookPen,Shirt,Ticket,Package,Search,MessageCircle,CheckCircle2,Send,EyeOff,Eye,Pencil,ChevronRight,Images,Clock} from 'lucide-react';
 import {service,uid} from '@/lib/service';
 import {PASTOR} from '@/lib/menorah3';
 import {SoulsProgressCard} from './SoulsProgress';
@@ -118,23 +118,32 @@ export function AskPastor({db,role,notify}:{db:Database;role:Role|null;notify:(s
  const mine=all.filter(x=>x.author==='me');
  const similar=text.trim().length>12?all.filter(x=>x.published&&x.answer&&text.toLowerCase().split(/\W+/).filter(w=>w.length>4).some(w=>x.text.toLowerCase().includes(w))).slice(0,3):[];
  const submit=(e:React.FormEvent)=>{e.preventDefault();if(!text.trim())return;service.mutate(d=>{d.pastorQuestions=[{id:uid(),topic,text:text.trim(),anonymous:anon,author:'me',date:today(),published:false},...(d.pastorQuestions||[])]});setText('');notify('Question sent to '+PASTOR)};
- return <div className="m3-page">
-  <div className="v2-heading"><h1>Ask {PASTOR.replace('Owusu','').trim()}</h1><p>Read answers to questions others have asked, or send your own.</p></div>
-  {role==='Admin'&&<p className="m3-banner"><MessageCircle size={17}/> {all.filter(x=>!x.answer).length} question{all.filter(x=>!x.answer).length===1?'':'s'} waiting for an answer. Reply in Admin → Ask Rev. Dr. Seth.</p>}
-  <form className="m3-card" onSubmit={submit}><h3>Ask a question</h3>
-   <label>Your question<textarea maxLength={1200} value={text} onChange={e=>setText(e.target.value)} placeholder="What would you like to ask?"/></label>
-   {similar.length>0&&<div className="m3-similar"><small>Already answered, this may help:</small>{similar.map(s=><a key={s.id} href={'#q-'+s.id}>{s.text}</a>)}</div>}
-   <label>Topic<select value={topic} onChange={e=>setTopic(e.target.value)}>{TOPICS.map(t=><option key={t}>{t}</option>)}</select></label>
-   <div className="segmented" role="radiogroup" aria-label="How to ask"><button type="button" className={!anon?'selected':''} onClick={()=>setAnon(false)}>Ask as {db.user.name==='Demo Guest'?'myself':db.user.name.split(' ')[0]}</button><button type="button" className={anon?'selected':''} onClick={()=>setAnon(true)}><EyeOff size={15}/> Ask anonymously</button></div>
-   <p className="muted small">{anon?'Your name will not be shown with your question or the answer.':'Your name may be shown if your question and its answer are published.'}</p>
-   <button className="btn" type="submit" disabled={!text.trim()}><Send size={16}/> Send question</button>
-  </form>
-  {mine.length>0&&<section className="m3-card"><h3>My questions</h3>{mine.map(x=><div className="m3-qa" key={x.id}><small>{x.topic} · {x.anonymous?'Anonymous':'With my name'} · {nice(x.date)}</small><strong>{x.text}</strong>{x.answer?<p className="m3-answer"><CheckCircle2 size={15}/> {x.answer}</p>:<span className="m3-pill">Waiting for an answer</span>}</div>)}</section>}
-  <section className="m3-page"><h2 className="m3-h2">Answered questions ({all.filter(x=>x.published&&x.answer).length})</h2>
-   <label className="m3-searchbox"><Search size={16}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search answered questions" aria-label="Search answered questions"/></label>
-   <div className="m3-chips">{['All',...TOPICS].map(t=><button key={t} className={filter===t?'selected':''} onClick={()=>setFilter(t)}>{t}</button>)}</div>
-   {answered.length?answered.map(x=><article className="m3-qa card-like" id={'q-'+x.id} key={x.id}><small>{x.topic} · Asked by {x.anonymous||!x.author?'a member':x.author==='me'?db.user.name:x.author}</small><strong>{x.text}</strong><div className="m3-answer-block"><span className="m3-avatar">RS</span><div><small>{PASTOR}{x.answeredAt?' · '+nice(x.answeredAt):''}</small><p>{x.answer}</p></div></div></article>):<p className="muted">No answered questions match.</p>}
-  </section>
+ const [tab,setTab]=useState<'Answers'|'Ask'|'Mine'>('Answers'),[openId,setOpenId]=useState('');const waiting=all.filter(x=>!x.answer).length,total=all.filter(x=>x.published&&x.answer).length;
+ const who=(x:typeof all[number])=>x.anonymous||!x.author?'A member':x.author==='me'?(db.user.name==='Demo Guest'?'You':db.user.name):x.author;
+ return <div className="ap-page">
+  <header className="ap-hero"><div className="ap-hero-top"><span className="ap-pastor">RS<i/></span><div><span className="ap-kicker"><MessageCircle size={13}/> ASK THE PASTOR</span><h1>Ask {PASTOR.replace('Owusu','').trim()}</h1><p>Honest questions, pastoral answers.</p></div></div>
+   <div className="ap-stats"><span><b>{total}</b>Answered</span><span><b>{waiting}</b>In queue</span><span><b>{mine.length}</b>Mine</span></div>
+   <button className="ap-cta" onClick={()=>setTab('Ask')}><Send size={16}/> Ask a question</button></header>
+  {role==='Admin'&&waiting>0&&<p className="ap-admin"><MessageCircle size={16}/> {waiting} question{waiting===1?'':'s'} waiting. Reply in Admin → Ask Rev. Dr. Seth.</p>}
+  <div className="ap-tabs">{(['Answers','Ask','Mine'] as const).map(t=><button key={t} className={tab===t?'on':''} onClick={()=>setTab(t)}>{t==='Mine'?'My questions':t==='Ask'?'Ask':'Answers'}{t==='Mine'&&mine.length>0&&<b>{mine.length}</b>}</button>)}</div>
+  {tab==='Ask'&&<form className="ap-compose" onSubmit={e=>{submit(e);setTab('Mine')}}>
+   <textarea maxLength={1200} value={text} onChange={e=>setText(e.target.value)} placeholder="What would you like to ask Rev. Dr. Seth?" aria-label="Your question"/>
+   {similar.length>0&&<div className="ap-similar"><small><Search size={13}/> Already answered. This may help:</small>{similar.map(x=><button type="button" key={x.id} onClick={()=>{setTab('Answers');setOpenId(x.id)}}>{x.text}</button>)}</div>}
+   <div className="ap-topics">{TOPICS.map(t=><button type="button" key={t} className={topic===t?'on':''} onClick={()=>setTopic(t)}>{t}</button>)}</div>
+   <div className="ap-who"><button type="button" className={!anon?'on':''} onClick={()=>setAnon(false)}>As {db.user.name==='Demo Guest'?'myself':db.user.name.split(' ')[0]}</button><button type="button" className={anon?'on':''} onClick={()=>setAnon(true)}><EyeOff size={14}/> Anonymously</button></div>
+   <p className="ap-note">{anon?'Your name will not appear with your question or the answer.':'Your name may appear if your question and its answer are published.'}</p>
+   <button className="ap-send" type="submit" disabled={!text.trim()}><Send size={16}/> Send to {PASTOR.replace('Owusu','').trim()}</button>
+  </form>}
+  {tab==='Mine'&&(mine.length?<div className="ap-list">{mine.map(x=><article className="ap-card" key={x.id}><div className="ap-q"><small>{x.topic} · {x.anonymous?'Anonymous':'With my name'} · {nice(x.date)}</small><strong>{x.text}</strong></div>{x.answer?<div className="ap-a"><span className="ap-mini">RS</span><p>{x.answer}</p></div>:<span className="ap-pending"><Clock size={13}/> Waiting for an answer</span>}</article>)}</div>:<div className="ap-empty"><MessageCircle size={28}/><p>You have not asked anything yet.</p><button onClick={()=>setTab('Ask')}>Ask your first question</button></div>)}
+  {tab==='Answers'&&<>
+   <label className="ap-search"><Search size={16}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search answers before you ask" aria-label="Search answered questions"/></label>
+   <div className="ap-chips">{['All',...TOPICS].map(t=><button key={t} className={filter===t?'on':''} onClick={()=>setFilter(t)}>{t}</button>)}</div>
+   <div className="ap-list">{answered.length?answered.map(x=>{const open=openId===x.id;return <article className={'ap-card'+(open?' open':'')} id={'q-'+x.id} key={x.id}>
+    <button className="ap-q" onClick={()=>setOpenId(open?'':x.id)} aria-expanded={open}><small><span className="ap-tag">{x.topic}</span> {who(x)}</small><strong>{x.text}</strong></button>
+    <div className="ap-a"><span className="ap-mini">RS</span><div><small>{PASTOR}{x.answeredAt?' · '+nice(x.answeredAt):''}</small><p>{x.answer}</p></div></div>
+    <button className="ap-more" onClick={()=>setOpenId(open?'':x.id)}>{open?'Show less':'Read full answer'}</button>
+   </article>}):<div className="ap-empty"><Search size={26}/><p>No answers match. You can ask it.</p><button onClick={()=>setTab('Ask')}>Ask this question</button></div>}</div>
+  </>}
  </div>
 }
 export function PastorAdmin({db,notify}:{db:Database;notify:(s:string)=>void}){

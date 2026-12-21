@@ -1,4 +1,4 @@
 import type {Metadata,Viewport} from 'next';import './globals.css';import {brand} from '@/config/brand';
 export const metadata:Metadata={title:brand.name+' | Demo',description:'A mobile church community prototype',robots:{index:false,follow:false},manifest:'/manifest.webmanifest',icons:{icon:brand.icon},appleWebApp:{capable:true,statusBarStyle:'default',title:brand.name}};
 export const viewport:Viewport={width:'device-width',initialScale:1,viewportFit:'cover',themeColor:brand.colors.indigo};
-export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap"/></head><body>{children}</body></html>}
