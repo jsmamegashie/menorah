@@ -13,4 +13,16 @@ try{
  assert.equal(await page.locator('.studio-seat').count(),1);
  await click('Send gift');await page.getByRole('dialog',{name:'Send a gift'}).waitFor();assert.equal(await balance(),0);
  assert.equal(await page.getByRole('button',{name:'Send Rose 路 15',exact:true}).isDisabled(),true);
- await click('Fund wallet');await click('Simulate purchase 路 $15.00');await page.getByText('100 demo tokens added. No mo痘玘
+ await click('Fund wallet');await click('Simulate purchase 路 $15.00');await page.getByText('100 demo tokens added. No money charged.').waitFor();
+ assert.equal(await balance(),100);await click('Back to gifts');
+ await page.getByLabel('Gift recipient').selectOption('m0');await page.getByRole('button',{name:/Applause 30/}).click();
+ await click('Send Applause 路 30');await page.locator('.studio-gift-celebration').waitFor();assert.match(await page.locator('.studio-gift-celebration').innerText(),/You sent a clap/);
+ assert.match(await page.locator('.studio-gift-event').innerText(),/You sent a clap/);await page.locator('.studio-gift-celebration').waitFor({state:'hidden',timeout:5000});
+ await click('Send gift');assert.equal(await balance(),70);
+ await page.getByRole('button',{name:/Crown 100/}).click();assert.equal(await page.getByRole('button',{name:'Send Crown 路 100'}).isDisabled(),true);
+ await click('Wallet activity');assert.match(await page.locator('.token-history').innerText(),/Demo token top-up/);assert.match(await page.locator('.token-history').innerText(),/Applause to Ama Nartey/);await click('Close gift shop');
+ await click('Leave room');await page.locator('.podcast-live-preview').waitFor();
+ await page.reload();await click('Enter The Menorah');await openLobby();await page.locator('.podcast-live-preview').click();await click('Send gift');assert.equal(await balance(),70);await click('Close gift shop');assert.match(await page.locator('.studio-gift-event').innerText(),/You sent a clap/);
+ for(const w of [320,360,390,430,768]){await page.setViewportSize({width:w,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await click('Send gift');assert.ok(await page.locator('dialog[open]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));await click('Close gift shop')}
+ assert.deepEqual(errors,[]);console.log('PASS room entry, stage, gift sheet, simulated token purchase, gifting, ministry total, insufficient balance, wallet history, persistence, responsive layout, no page errors');
+}finally{await browser.close()}

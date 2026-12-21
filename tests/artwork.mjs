@@ -15,4 +15,16 @@ try {
   await verifyImage('.home-editorial-hero img','shepherd-wide.webp');
   if(w===390)await page.screenshot({path:'/tmp/menorah-art-home.png'});
   await page.locator('.home-editorial-hero').click();await verifyImage('.devotion-hero-frame img','shepherd-wide.webp');
-  if(w===390)await page.screenshot({path:'/tmp¶»§q«^
+  if(w===390)await page.screenshot({path:'/tmp/menorah-art-reader.png'});
+  await click('Previous');await verifyImage('.devotion-hero-frame img','divine-help-wide.webp');
+  if(w===390)await page.screenshot({path:'/tmp/menorah-art-hope.png'});
+  await nav('Home');await click('Bible Games');await verifyImage('.game-banner img','courage-wide.webp');
+  if(w===390)await page.screenshot({path:'/tmp/menorah-art-games.png'});
+  await click('Daily practice');await page.getByRole('heading',{name:'Which book begins the Bible?'}).waitFor();
+  await nav('Home');await page.getByRole('button',{name:'My spiritual journey'}).click();await verifyImage('.journey-art-banner img','divine-help-wide.webp');
+  if(w===390)await page.screenshot({path:'/tmp/menorah-art-journey.png'});
+  console.log('PASS artwork, journey and games at '+w+'px')
+ }
+ await nav('Home');await click('Devotionals');for(const asset of ['shepherd','divine-help','invitation','healing']){await verifyImage('.devotion-list-row img[src$="/'+asset+'-wide.webp"]',asset+'-wide.webp')}
+ assert.deepEqual(consoleErrors,[]);console.log('PASS all devotional art loads; no page errors');
+}finally{await browser.close()}

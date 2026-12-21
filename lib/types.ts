@@ -9,4 +9,26 @@ export interface Content {id:string;title:string;body:string;date:string;publish
 export interface Member {id:string;name:string;role:Role}
 export interface Message {id:string;author:string;text:string;date:string;reply?:string;image?:string;reactions:string[]}
 export interface Group {id:string;name:string;description:string;members:string[];admins:string[];messages:Message[]}
-export interface Testimony {id:string;author:string;title:string;body:string;category:string;approved:boolean;react¶»§q«^
+export interface Testimony {id:string;author:string;title:string;body:string;category:string;approved:boolean;reactions:string[];photo?:string}
+export interface Prayer {id:string;author:string;body:string;answered:boolean;prayed:string[]}
+export interface PodcastGiftEvent {id:string;giftId:string;sender:string;recipient:string;tokens:number;date:string}
+export interface TokenTransaction {id:string;kind:"purchase"|"gift";tokens:number;date:string;usdCents?:number;giftId?:string;recipient?:string;roomId?:string}
+export interface Room {background?:string;gifts?:PodcastGiftEvent[];id:string;name:string;speakers:string[];listeners:string[];raised:string[];muted:string[];messages:Message[];reactions:number}
+export interface Giving {id:string;fund:string;amount:number;frequency:string;method:string;status:'Success'|'Failed'|'Pending';date:string}
+export interface Report {id:string;message:string;group:string;reason:string;resolved:boolean}
+export interface Note {id:string;title:string;text:string}
+export interface JournalEntry {id:string;title:string;body:string;date:string;answered:boolean}
+export interface PastoralQuestion {id:string;topic:string;text:string;anonymous:boolean;date:string;answer?:string}
+export interface MinistryRequest {id:string;type:'Volunteer'|'Pastoral care'|'New believer';name:string;detail:string;date:string;status:'Submitted'|'Contacted'|'Completed'}
+export interface DemoOrder {id:string;items:{name:string;quantity:number;price:number}[];date:string;total:number}
+export type ActivityKind = "Watch"|"Listen"|"Read"|"Prayer"|"Quiz"|"Discipleship"|"Challenge";
+export interface ActivityEntry {kind:ActivityKind;id:string;date:string}
+export interface JourneyData {activity:ActivityEntry[];leaderboardOptIn:boolean;onboarded:boolean;rhythm:Record<string,string[]>;journal:JournalEntry[];questions:PastoralQuestion[];quizScores:number[];memory:string[];challenges:Record<string,string[]>;birthday:string;birthdayPhoto?:string;branch:string;requests:MinistryRequest[];outreach:{id:string;name:string;detail:string;followed:boolean}[];cart:Record<string,number>;orders:DemoOrder[];checkins:string[];playlist:string[];lowData:boolean;gallery:{id:string;src:string;album:string}[];favorites:string[]}
+export interface CustomReadingPlan {id:string;title:string;books:string[];duration:number}
+export interface SoulsProgress {won:number;goal:number;year:number;demo?:boolean}
+export interface UserState {lessonProgress?:Record<string,LessonProgress>;tokenTransactions?:TokenTransaction[];journey:JourneyData;name:string;saved:string[];downloads:string[];notes:Note[];highlights:string[];read:string[];plan:number[];readingPlans?:Record<string,number[]>;customReadingPlans?:CustomReadingPlan[];lessons:Record<string,number>;completedSessions?:Record<string,number[]>;rsvps:string[];slots:string[];blocked:string[];seen:Record<string,number>;positions:Record<string,number>;dark:boolean;font:number;notifications:boolean;bellRead:boolean;lastSermon:string}
+export interface HomeSettings {greeting?:string;showRhythm?:boolean;showDevotional?:boolean;showQuick?:boolean;showLeaderboard?:boolean;showEvents?:boolean;showPrayer?:boolean;showAnnouncements?:boolean;featuredEvent?:string;featuredDevotional?:string;welcomeHeadline?:string;welcomeCopy?:string}
+export interface Database {catalogueUpdates?:string[];soulsProgress?:SoulsProgress;appearance?:HomeSettings;liveBroadcast?:{id:string;title:string};content:Record<Kind,Content[]>;members:Member[];groups:Group[];testimonies:Testimony[];prayers:Prayer[];rooms:Room[];giving:Giving[];reports:Report[];user:UserState}
+export interface Verse {verse:number;text:string}
+export interface Book {name:string;chapters:{chapter:number;verses:Verse[]}[]}
+export interface Bible {translation:string;books:Book[]}

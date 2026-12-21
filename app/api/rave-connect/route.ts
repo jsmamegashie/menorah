@@ -17,4 +17,11 @@ export async function GET(){
  if(!key)return respond({configured:false,status:'unconfigured',videos:[]});
  try{
   const ids:string[]=[];let token:string|undefined;
-  do{const data=await request<PlaylistItem>('playlistItems',{part:'conten¶»§q«^
+  do{const data=await request<PlaylistItem>('playlistItems',{part:'contentDetails',playlistId:RAVE_PLAYLIST_ID,maxResults:'50',...(token?{pageToken:token}:{})},key);for(const i of data.items||[]){const id=i.contentDetails?.videoId;if(id&&/^[\w-]{11}$/.test(id)&&!ids.includes(id))ids.push(id)}token=data.nextPageToken}while(token&&ids.length<500);
+  const videos:PlaylistVideo[]=[];
+  for(let i=0;i<ids.length;i+=50){const data=await request<Video>('videos',{part:'snippet,contentDetails,status',id:ids.slice(i,i+50).join(',')},key);
+   for(const id of ids.slice(i,i+50)){const v=data.items?.find(x=>x.id===id);if(v&&v.status?.privacyStatus==='public')videos.push({id,title:v.snippet?.title||'Rave Connect recording',minutes:mins(v.contentDetails?.duration||''),thumbnail:v.snippet?.thumbnails?.high?.url||v.snippet?.thumbnails?.medium?.url||'',embeddable:!!v.status?.embeddable})}
+  }
+  return respond({configured:true,status:'ready',videos});
+ }catch{return respond({configured:true,status:'unavailable',videos:[]},503)}
+}

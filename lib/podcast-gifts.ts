@@ -24,4 +24,15 @@ export function addDemoTokens(db:Database,packId:string,id:string,date:string):T
  const tx:TokenTransaction={id,kind:'purchase',tokens:pack.tokens,usdCents:pack.usdCents,date};
  ledger.push(tx);return tx;
 }
-export function sendDemoGift(db:Database,roomId:string,recipient:string,gif¶»§q«^
+export function sendDemoGift(db:Database,roomId:string,recipient:string,giftId:string,id:string,date:string):PodcastGiftEvent|null {
+ const room=db.rooms.find(r=>r.id===roomId),gift=GIFT_CATALOG.find(g=>g.id===giftId);
+ if(!room||!gift||recipient==='me'||!room.speakers.includes(recipient)||(!room.listeners.includes('me')&&!room.speakers.includes('me'))||tokenBalance(db)<gift.tokens)return null;
+ const ledger=db.user.tokenTransactions??(db.user.tokenTransactions=[]);
+ if(ledger.some(t=>t.id===id))return null;
+ const event:PodcastGiftEvent={id,giftId,sender:'me',recipient,tokens:gift.tokens,date};
+ ledger.push({id,kind:'gift',tokens:gift.tokens,giftId,recipient,roomId,date});
+ (room.gifts??(room.gifts=[])).push(event);
+ return event;
+}
+
+export const giftChatLabel=(id:string)=>({rose:'a rose',applause:'a clap',heart:'a golden heart',star:'a shining star',crown:'a crown',gem:'a diamond'} as Record<string,string>)[id]||'a gift';

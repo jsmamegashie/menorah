@@ -22,4 +22,4 @@ assert.equal(submitQuiz(user,id,1,two,two.quiz.map(q=>q.answer),date).passed,tru
 assert.deepEqual(completedLessons(JSON.parse(JSON.stringify(user)),id,2),[0,1]);
 console.log('PASS locked lessons, reading and video prerequisites, failed quiz, 80% pass, retry, progression and persistence');
 
-const multi={};assert.equal(recordVideoItem(mult¶»§q«^
+const multi={};assert.equal(recordVideoItem(multi,id,0,0,2),false);recordStep(multi,id,0,'reading');assert.equal(recordVideoItem(multi,id,0,0,2),true);assert.equal(lessonProgress(multi,id,0).videoDone,false);assert.equal(submitQuiz(multi,id,0,one,one.quiz.map(q=>q.answer),date),null);assert.equal(recordVideoItem(multi,id,0,0,2),true);assert.equal(lessonProgress(multi,id,0).videoDone,false);assert.equal(recordVideoItem(multi,id,0,1,2),true);assert.equal(lessonProgress(multi,id,0).videoDone,true);console.log('PASS all recordings must be completed before the quiz');

@@ -18,4 +18,10 @@ export async function GET(){
   // Cache discovery globally; 96 discovery refreshes/day within default search quota.
   const found=(await request('search',{part:'id,snippet',type:'video',eventType:'live',channelId:channel,maxResults:'5'},key,900)).items||[];
   const ids=found.map(x=>typeof x.id==='string'?x.id:x.id.videoId).filter(x=>/^[\w-]{11}$/.test(x));
-  if(!ids.length)return NextRespo¶»§q«^
+  if(!ids.length)return NextResponse.json({configured:true,status:'offline',live:null},{headers});
+  const details=(await request('videos',{part:'snippet,status,liveStreamingDetails',id:ids.join(',')},key,60)).items||[];
+  const video=details.find(v=>v.snippet?.liveBroadcastContent==='live'&&v.liveStreamingDetails?.actualStartTime&&!v.liveStreamingDetails.actualEndTime&&v.status?.embeddable);
+  const live=video&&typeof video.id==='string'?{id:video.id,title:video.snippet?.title||'EMI Global live',startedAt:video.liveStreamingDetails?.actualStartTime}:null;
+  return NextResponse.json({configured:true,status:live?'live':'offline',live},{headers});
+ }catch{return NextResponse.json({configured:true,status:'unavailable',live:null},{headers,status:503})}
+}
