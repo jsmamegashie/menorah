@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {Radio,ChevronRight,ChevronLeft,Mic,Headphones,CalendarClock,ArrowUpRight,Gift} from 'lucide-react';
+import {Radio,ChevronRight,ChevronLeft,Headphones,ArrowUpRight,Gift} from 'lucide-react';
 import type {Database} from '@/lib/types';
 import {brand} from '@/config/brand';
 import {PodcastSessions} from './PodcastStudio';
@@ -20,7 +20,5 @@ export function PodcastHub({db,go,isAdmin=false}:{db:Database;go:(name:string,id
  <PodcastSessions db={db} go={go} isAdmin={isAdmin}/>
  {liveRoom&&<button className="podcast-live-preview" onClick={()=>go('room',liveRoom.id)}><img src={brand.art.podcast} alt=""/><div className="podcast-preview-shade"/><div className="podcast-preview-content"><span className="podcast-demo-live"><i/> LIVE SIMULATION</span><div><small>MENORAH PODCAST</small><h2>{liveRoom.name}</h2><p>{liveRoom.speakers.length} speakers · {liveRoom.listeners.filter(id=>id!=='me').length} listeners</p></div><div className="podcast-preview-bottom"><span><Gift size={15}/> Gifts enabled</span><span className="podcast-join"><Headphones size={15}/> Join room <ChevronRight size={16}/></span></div></div></button>}
  <div className="podcast-offline"><img src={brand.art.podcast} alt="" loading="lazy"/><h2>No real live sessions right now</h2><p>Live audio sessions will appear here when the ministry’s podcast service is connected.</p></div>
- <section className="podcast-programmes"><h2>Regular programmes</h2>{programmes.map((p,i)=><button className="podcast-schedule" key={p.title} onClick={()=>setIndex(i)}><span><CalendarClock size={19}/></span><span className="grow"><strong>{p.title}</strong><small>{p.schedule}</small></span><ChevronRight size={17}/></button>)}</section>
- <button className="podcast-entry" onClick={()=>go('broadcast')}><span className="podcast-entry-icon"><Radio size={22}/></span><span className="grow"><strong>Watch live</strong><small>EMI Global video broadcasts</small></span><ChevronRight size={20}/></button>
- <section className="podcast-demo"><h2>More demo rooms</h2><p>Practice joining, raising a hand and chatting. No live audio is transmitted.</p>{db.rooms.filter(r=>r.id!==liveRoom?.id).map(r=><button key={r.id} className="podcast-schedule" onClick={()=>go('room',r.id)}><span><Mic size={20}/></span><span className="grow"><strong>{r.name}</strong><small>Simulated audio room</small></span><Headphones size={19}/><ChevronRight size={17}/></button>)}</section></div>
+</div>
 }
