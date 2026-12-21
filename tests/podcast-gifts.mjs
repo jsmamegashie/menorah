@@ -13,7 +13,7 @@ try{
  assert.equal(await page.locator('.studio-seat').count(),1);
  await click('Send gift');await page.getByRole('dialog',{name:'Send a gift'}).waitFor();assert.equal(await balance(),0);
  assert.equal(await page.getByRole('button',{name:'Send Rose · 15',exact:true}).isDisabled(),true);
- await click('Fund wallet');await click('Simulate purchase · $15.00');await page.getByText('100 demo tokens added. No money charged.').waitFor();
+ await click('Fund wallet');await click('Simulate purchase · $1.00');await page.getByText('100 demo tokens added. No money charged.').waitFor();
  assert.equal(await balance(),100);await click('Back to gifts');
  await page.getByLabel('Gift recipient').selectOption('m0');await page.getByRole('button',{name:/Applause 30/}).click();
  await click('Send Applause · 30');await page.locator('.studio-gift-celebration').waitFor();assert.match(await page.locator('.studio-gift-celebration').innerText(),/You sent a clap/);

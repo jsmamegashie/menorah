@@ -41,7 +41,7 @@ function GiftSheet({db,room,joined,initial,close,onGift}:{db:Database;room?:Room
  </>}
  {tab==='tokens'&&<>
  <h3 className="gift-subheading">Choose a token pack</h3>
- <div className="token-pack-list" role="group" aria-label="Token packs">{TOKEN_PACKS.map(p=><button key={p.id} className={'token-pack '+(p.id===packId?'selected':'')} aria-pressed={p.id===packId} onClick={()=>{setPackId(p.id);setStatus('')}}><span className="token-coin"><Coins size={22}/></span><span className="grow"><strong>{p.tokens} tokens</strong><small>Ministry offering credit</small></span><strong>{usd(p.usdCents)}</strong><span className="token-radio">{p.id===packId&&<Check size={13}/>}</span></button>)}</div>
+ <div className="token-grid" role="group" aria-label="Token packs">{TOKEN_PACKS.map(p=><button key={p.id} className={'token-card'+(p.badge?' featured':'')+(p.id===packId?' selected':'')} aria-pressed={p.id===packId} onClick={()=>{setPackId(p.id);setStatus('')}}>{p.badge&&<span className="token-badge">{p.badge}</span>}<span className="token-card-coin"><Coins size={30}/></span><strong className="token-card-amount">{p.tokens.toLocaleString('en-US')}</strong>{p.bonus>0?<span className="token-card-bonus">+{p.bonus}% bonus</span>:<span className="token-card-bonus none">&nbsp;</span>}<span className="token-card-price">{usd(p.usdCents).replace('.00','')}</span><span className="token-card-buy">{p.id===packId?<><Check size={15}/> Selected</>:'Buy'}</span></button>)}</div>
  <button className="gift-primary" onClick={buy}>Simulate purchase · {usd(pack.usdCents)}</button>
  {room&&joined&&<button className="gift-text-action" onClick={()=>switchTab('gifts')}><ArrowLeft size={15}/> Back to gifts</button>}
  </>}

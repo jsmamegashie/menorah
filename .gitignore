@@ -5,3 +5,7 @@ node_modules
 playwright-report
 test-results
 public/project-source.zip
+public/bible/
+public/audio/
+public/pdf/
+public/icon-192.png.tmp

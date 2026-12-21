@@ -9,9 +9,14 @@ export const GIFT_CATALOG = [
  {id:'gem',name:'Diamond',icon:'💎',tokens:150,tone:'blue'},
 ] as const;
 export const TOKEN_PACKS = [
- {id:'100',tokens:100,usdCents:1500},
- {id:'200',tokens:200,usdCents:3000},
- {id:'500',tokens:500,usdCents:7500},
+ {id:'100',tokens:100,usdCents:100,bonus:0,badge:''},
+ {id:'525',tokens:525,usdCents:500,bonus:5,badge:''},
+ {id:'1100',tokens:1100,usdCents:1000,bonus:10,badge:'Popular'},
+ {id:'2875',tokens:2875,usdCents:2500,bonus:15,badge:''},
+ {id:'6000',tokens:6000,usdCents:5000,bonus:20,badge:''},
+ {id:'12500',tokens:12500,usdCents:10000,bonus:25,badge:'Best value'},
+ {id:'65000',tokens:65000,usdCents:50000,bonus:30,badge:''},
+ {id:'132000',tokens:132000,usdCents:100000,bonus:32,badge:''},
 ] as const;
 export const usd=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 export function tokenBalance(db:Database){return (db.user.tokenTransactions||[]).reduce((sum,t)=>sum+(t.kind==='purchase'?t.tokens:-t.tokens),0)}
