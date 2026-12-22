@@ -1,6 +1,7 @@
 'use client';
+import {payWithPaystack,paystackLive} from '@/lib/paystack';
 import React,{useMemo,useState} from 'react';
-import {Download,Trash2,ImagePlus,MapPin,CalendarDays,Users,Plus,X,ShoppingBag,BookOpen,NotebookPen,Shirt,Ticket,Package,Search,MessageCircle,CheckCircle2,Send,EyeOff,Eye,Pencil,ChevronRight,Images,Clock} from 'lucide-react';
+import {Download,Trash2,ImagePlus,MapPin,CalendarDays,Users,Plus,X,ShoppingBag,BookOpen,NotebookPen,Shirt,Ticket,Package,Search,MessageCircle,CheckCircle2,Send,EyeOff,Eye,Pencil,ChevronRight,Images,Clock,ArrowLeft} from 'lucide-react';
 import {service,uid} from '@/lib/service';
 import {PASTOR} from '@/lib/menorah3';
 import {SoulsProgressCard} from './SoulsProgress';
@@ -74,17 +75,48 @@ const catIcon:Record<StoreProduct['category'],typeof BookOpen>={Books:BookOpen,S
 const ghs=(n:number)=>'GH₵ '+n.toFixed(2).replace(/\.00$/,'');
 export function StoreView({db,go}:{db:Database;go:Go}){
  const j=db.user.journey,products=(db.storeProducts||[]).filter(p=>p.active);
- const total=products.reduce((n,p)=>n+p.price*(j.cart[p.id]||0),0),count=products.reduce((n,p)=>n+(j.cart[p.id]||0),0);
- const set=(id:string,q:number)=>service.profile(u=>{u.journey.cart[id]=q});
- return <div className="m3-page">
-  <div className="v2-heading"><h1>EMI store</h1><p>Teaching resources, merchandise and event tickets.</p></div>
-  <p className="m3-proto">Prototype: orders are for testing. No payment or delivery details are collected.</p>
+ const [step,setStep]=useState<'shop'|'cart'|'checkout'|'paying'|'done'>('shop'),[cat,setCat]=useState('All'),[q,setQ]=useState(''),[added,setAdded]=useState(''),[err,setErr]=useState(''),[doneRef,setDoneRef]=useState('');
+ const [form,setForm]=useState({name:db.user.name==='Demo Guest'?'':db.user.name,phone:'',email:'',fulfilment:'Pickup' as 'Pickup'|'Delivery',address:''});
+ const lines=products.filter(p=>(j.cart[p.id]||0)>0).map(p=>({p,qty:Math.min(j.cart[p.id],p.stock)}));
+ const subtotal=lines.reduce((n,l)=>n+l.p.price*l.qty,0),count=lines.reduce((n,l)=>n+l.qty,0);
+ const deliveryFee=form.fulfilment==='Delivery'&&!lines.every(l=>l.p.category==='Tickets')?25:0,total=subtotal+deliveryFee;
+ const set=(id:string,qty:number)=>service.profile(u=>{if(qty<=0)delete u.journey.cart[id];else u.journey.cart[id]=qty});
+ const add=(p:StoreProduct)=>{const cur=j.cart[p.id]||0;if(cur>=p.stock)return;set(p.id,cur+1);setAdded(p.name);setTimeout(()=>setAdded(''),1400)};
+ const cats=['All',...Array.from(new Set(products.map(p=>p.category)))];
+ const shown=products.filter(p=>(cat==='All'||p.category===cat)&&(p.name+p.description).toLowerCase().includes(q.toLowerCase()));
+ const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+ const canPay=form.name.trim()&&form.phone.replace(/\D/g,'').length>=9&&validEmail&&(form.fulfilment==='Pickup'||form.address.trim().length>5)&&lines.length>0;
+ const pay=async()=>{if(!canPay){setErr('Please complete your details.');return}setErr('');setStep('paying');const reference='EMI-'+Date.now().toString(36).toUpperCase();
+  const res=await payWithPaystack({email:form.email.trim(),amountGhs:total,reference,metadata:{name:form.name,phone:form.phone,items:lines.map(l=>l.p.name+' x'+l.qty).join(', ')}});
+  if(!res.ok){setStep('checkout');setErr(res.reason==='closed'?'Payment was cancelled. Your cart is saved.':'Could not reach Paystack. Check your connection and try again.');return}
+  service.mutate(d=>{const u=d.user.journey;for(const l of lines){const sp=(d.storeProducts||[]).find(x=>x.id===l.p.id);if(sp)sp.stock=Math.max(0,sp.stock-l.qty)}u.orders.unshift({id:uid(),date:today(),items:lines.map(l=>({name:l.p.name,quantity:l.qty,price:l.p.price})),subtotal,deliveryFee,total,status:'Paid',reference:res.reference,fulfilment:form.fulfilment,customer:{name:form.name.trim(),phone:form.phone.trim(),email:form.email.trim(),address:form.fulfilment==='Delivery'?form.address.trim():undefined},paidWith:res.demo?'Paystack (demo)':'Paystack'});u.cart={}});
+  setDoneRef(res.reference);setStep('done')};
+ const Steps=()=><div className="st-steps">{['Cart','Details','Pay'].map((s,i)=><span key={s} className={(step==='cart'&&i===0)||(step==='checkout'&&i<=1)||(step==='paying'&&i<=2)?'on':''}><b>{i+1}</b>{s}</span>)}</div>;
+ if(step==='done')return <div className="st-page st-done"><span className="st-done-icon"><CheckCircle2 size={44}/></span><h1>Payment successful</h1><p>Thank you! Your order is confirmed.</p><div className="st-ref"><small>Reference</small><strong>{doneRef}</strong></div>{!paystackLive&&<p className="st-note">Demo mode: no money was charged. Paystack will process real payments once it is connected.</p>}<button className="st-primary" onClick={()=>go('orders')}>View my orders</button><button className="st-ghost" onClick={()=>setStep('shop')}>Continue shopping</button></div>;
+ if(step==='paying')return <div className="st-page st-done"><span className="duel-spin"/><h1>Connecting to Paystack…</h1><p>Complete the payment in the Paystack window.</p></div>;
+ if(step==='cart')return <div className="st-page"><div className="st-top"><button className="wg-icon" aria-label="Back to store" onClick={()=>setStep('shop')}><ArrowLeft size={18}/></button><h1>Your cart</h1></div><Steps/>
+  {!lines.length?<div className="v2-empty"><ShoppingBag size={32}/><h3>Your cart is empty</h3><button className="st-primary" onClick={()=>setStep('shop')}>Browse the store</button></div>:<>
+  <div className="st-lines">{lines.map(({p,qty})=><div className="st-line" key={p.id}><div className="st-thumb">{p.image&&!j.lowData?<img src={p.image} alt=""/>:<Package size={22}/>}</div><div className="grow"><strong>{p.name}</strong><small>{ghs(p.price)} each</small><div className="v2-quantity"><button aria-label={'Remove one '+p.name} onClick={()=>set(p.id,qty-1)}>−</button><span>{qty}</span><button aria-label={'Add one '+p.name} disabled={qty>=p.stock} onClick={()=>set(p.id,qty+1)}>+</button></div></div><div className="st-line-end"><strong>{ghs(p.price*qty)}</strong><button aria-label={'Remove '+p.name} onClick={()=>set(p.id,0)}><Trash2 size={16}/></button></div></div>)}</div>
+  <div className="st-summary"><span>Subtotal</span><strong>{ghs(subtotal)}</strong></div>
+  <button className="st-primary" onClick={()=>setStep('checkout')}>Checkout · {ghs(subtotal)}</button></>}</div>;
+ if(step==='checkout')return <div className="st-page"><div className="st-top"><button className="wg-icon" aria-label="Back to cart" onClick={()=>setStep('cart')}><ArrowLeft size={18}/></button><h1>Checkout</h1></div><Steps/>
+  <section className="st-card"><h3>Your details</h3><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Full name" aria-label="Full name" autoComplete="name"/><input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Phone number" inputMode="tel" aria-label="Phone number" autoComplete="tel"/><input value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="Email (for your receipt)" inputMode="email" aria-label="Email" autoComplete="email"/></section>
+  <section className="st-card"><h3>How would you like to get it?</h3><div className="st-choice">{(['Pickup','Delivery'] as const).map(f=><button key={f} className={form.fulfilment===f?'on':''} onClick={()=>setForm({...form,fulfilment:f})}><strong>{f==='Pickup'?'Pick up at church':'Delivery'}</strong><small>{f==='Pickup'?'Free · after service':'GH₵ 25 · within Accra'}</small></button>)}</div>{form.fulfilment==='Delivery'&&<textarea value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="Delivery address and landmark" aria-label="Delivery address"/>}</section>
+  <section className="st-card"><h3>Order summary</h3>{lines.map(({p,qty})=><div className="st-row" key={p.id}><span>{p.name} × {qty}</span><span>{ghs(p.price*qty)}</span></div>)}<div className="st-row"><span>Delivery</span><span>{deliveryFee?ghs(deliveryFee):'Free'}</span></div><div className="st-row total"><span>Total</span><span>{ghs(total)}</span></div></section>
+  {err&&<p className="st-err">{err}</p>}
+  <button className="st-pay" disabled={!canPay} onClick={()=>void pay()}>Pay {ghs(total)} with Paystack</button>
+  <p className="st-note">Card and mobile money are entered securely on Paystack. {paystackLive?'':'Demo mode: no money will be charged.'}</p></div>;
+ return <div className="st-page">
+  <div className="st-hero"><div><small>EMI GLOBAL</small><h1>EMI store</h1><p>Books, resources, merch and event tickets.</p></div><button className="st-cart-btn" aria-label={'Open cart, '+count+' items'} onClick={()=>setStep('cart')}><ShoppingBag size={20}/>{count>0&&<b>{count}</b>}</button></div>
+  <label className="ap-search"><Search size={16}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search the store" aria-label="Search the store"/></label>
+  <div className="ap-chips">{cats.map(c=><button key={c} className={cat===c?'on':''} onClick={()=>setCat(c)}>{c}</button>)}</div>
   {!products.length&&<div className="v2-empty"><ShoppingBag size={32}/><h3>The store is closed</h3><p>Check back soon.</p></div>}
-  <div className="m3-products">{products.map(p=>{const Icon=catIcon[p.category]||Package,q=j.cart[p.id]||0,out=p.stock<=0;return <article className="m3-product" key={p.id}>
-   <div className="m3-product-art">{p.image&&!j.lowData?<img src={p.image} alt=""/>:<Icon size={34}/>}</div>
-   <div className="m3-product-body"><small>{p.category}</small><h3>{p.name}</h3><p>{p.description}</p><strong>{ghs(p.price)}</strong>
-    {out?<span className="m3-pill">Sold out</span>:<div className="v2-quantity"><button aria-label={'Remove '+p.name} disabled={!q} onClick={()=>set(p.id,Math.max(0,q-1))}>−</button><span>{q}</span><button aria-label={'Add '+p.name} disabled={q>=p.stock} onClick={()=>set(p.id,q+1)}>+</button></div>}</div></article>})}</div>
-  {count>0&&<div className="m3-cart"><span className="grow"><strong>{count} item{count>1?'s':''}</strong><small>{ghs(total)}</small></span><button className="btn" onClick={()=>{service.mutate(d=>{const u=d.user.journey;const items=(d.storeProducts||[]).filter(p=>u.cart[p.id]).map(p=>({name:p.name,quantity:u.cart[p.id],price:p.price}));for(const p of d.storeProducts||[])if(u.cart[p.id])p.stock=Math.max(0,p.stock-u.cart[p.id]);u.orders.unshift({id:uid(),date:today(),items,total,status:'Placed'});u.cart={}});go('orders')}}>Place order</button></div>}
+  <div className="st-grid">{shown.map(p=>{const Icon=catIcon[p.category]||Package,inCart=j.cart[p.id]||0,out=p.stock<=0;return <article className="st-product" key={p.id}>
+   <div className="st-art">{p.image&&!j.lowData?<img src={p.image} alt=""/>:<Icon size={30}/>}{out&&<span className="st-badge">Sold out</span>}{!out&&p.stock<=5&&<span className="st-badge low">Only {p.stock} left</span>}</div>
+   <div className="st-body"><small>{p.category}</small><h3>{p.name}</h3><strong>{ghs(p.price)}</strong>
+   <button className={'st-add'+(inCart?' in':'')} disabled={out||inCart>=p.stock} onClick={()=>add(p)}>{out?'Sold out':inCart?<><CheckCircle2 size={15}/> In cart ({inCart})</>:<><Plus size={15}/> Add to cart</>}</button></div></article>})}</div>
+  {added&&<div className="st-toast">{added} added to cart</div>}
+  {count>0&&<button className="st-cartbar" onClick={()=>setStep('cart')}><ShoppingBag size={18}/><span className="grow">{count} item{count>1?'s':''} · {ghs(subtotal)}</span><span>View cart</span><ChevronRight size={16}/></button>}
   <button className="m3-row m3-row-btn" onClick={()=>go('orders')}><span className="m3-avatar"><ShoppingBag size={16}/></span><span className="grow"><strong>My orders</strong><small>{j.orders.length} order{j.orders.length===1?'':'s'}</small></span><ChevronRight size={16}/></button>
  </div>
 }
