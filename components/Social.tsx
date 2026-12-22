@@ -115,8 +115,14 @@ export function PrayerPage({db,go}:{db:Database;go:Go}){
    </article>})}</div>
    {!list.length&&<div className="v2-empty"><HandHeart size={32}/><h3>{tab==='Answered'?'No answered prayers yet':'No open requests'}</h3><p>{tab==='Answered'?'Testimonies of answered prayer will appear here.':'Be the first to share a request.'}</p></div>}
   </>:<>
-   <div className="pr-chain-intro"><Clock size={18}/><p>Take a one-hour slot so the church is covered in prayer around the clock. {mySlots.length?'You have '+mySlots.length+' slot'+(mySlots.length>1?'s':'')+'.':''}</p></div>
-   <div className="pr-slots">{Array.from({length:24},(_,i)=>{const slot=String(i).padStart(2,'0')+':00';const covered=i%3===0;const mine=mySlots.includes(slot);return <button className={mine?'mine':covered?'covered':''} key={slot} aria-pressed={mine} onClick={()=>service.profile(u=>{u.slots=toggle(u.slots,slot)})}><strong>{slot}</strong><small>{mine?'Yours':covered?'Covered':'Open'}</small></button>})}</div>
+   {(()=>{const fmt=(h:number)=>{const ap=h<12?'am':'pm';const x=h%12||12;return x+ap};const covered=(h:number)=>h%3===0;const all=Array.from({length:24},(_,h)=>h);const coveredCount=all.filter(h=>covered(h)||mySlots.includes(String(h).padStart(2,'0')+':00')).length;
+    const groups:[string,string,number[]][]=[['Morning','6am – 12pm',[6,7,8,9,10,11]],['Afternoon','12pm – 6pm',[12,13,14,15,16,17]],['Evening','6pm – 12am',[18,19,20,21,22,23]],['Night watch','12am – 6am',[0,1,2,3,4,5]]];
+    return <div className="pc-wrap">
+     <div className="pc-summary"><div className="pc-ring" style={{['--p' as string]:Math.round(coveredCount/24*100)+'%'} as React.CSSProperties}><b>{coveredCount}<small>/24</small></b></div><div className="grow"><strong>24-hour prayer chain</strong><p>Pick an hour to pray for the church. Together we keep every hour covered.</p></div></div>
+     <div className="pc-mine"><small>Your hours</small>{mySlots.length?<div className="pc-chips">{[...mySlots].sort().map(sl=><button key={sl} onClick={()=>service.profile(u=>{u.slots=toggle(u.slots,sl)})} aria-label={'Remove '+sl}>{fmt(+sl.slice(0,2))} – {fmt((+sl.slice(0,2)+1)%24)} <X size={12}/></button>)}</div>:<p>You haven&apos;t picked an hour yet. Tap an open hour below.</p>}</div>
+     <div className="pc-legend"><span><i className="open"/>Open</span><span><i className="mine"/>Yours</span><span><i className="taken"/>Someone praying</span></div>
+     {groups.map(([name,range,hours])=><section className="pc-group" key={name}><div className="pc-group-head"><strong>{name}</strong><small>{range}</small></div><div className="pc-hours">{hours.map(h=>{const slot=String(h).padStart(2,'0')+':00';const mine=mySlots.includes(slot);const taken=covered(h)&&!mine;return <button key={slot} className={mine?'mine':taken?'taken':'open'} aria-pressed={mine} disabled={taken} onClick={()=>service.profile(u=>{u.slots=toggle(u.slots,slot)})}><strong>{fmt(h)}</strong><small>{mine?'Yours ✓':taken?'Taken':'Open'}</small></button>})}</div></section>)}
+    </div>})()}
   </>}
  </div>
 }

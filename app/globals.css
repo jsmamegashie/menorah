@@ -3449,3 +3449,25 @@ body:has(.lr-modal-wrap.sheet) :is(.notch-nav,.bottom-zone){display:none!importa
 .ap-q strong{font-size:14px!important}
 .ap-a{padding:8px 10px!important}.ap-a p{font-size:13px!important}
 .ap-mini{width:24px!important;height:24px!important;font-size:10px!important}
+
+/* ===== Prayer chain ===== */
+.pc-wrap{display:grid;gap:12px}
+.pc-summary{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#21492f,#173323);border:1px solid #ccfa352e}
+.pc-summary .grow{display:grid;gap:2px}.pc-summary strong{font-size:16px}.pc-summary p{margin:0;font-size:12.5px;color:#c9d8c4;line-height:1.45}
+.pc-ring{--p:0%;width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ccfa35 var(--p),#ffffff14 0)}
+.pc-ring b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;align-content:center;background:#173323;font-size:17px;line-height:1}.pc-ring small{font-size:10px;color:#9fb59a}
+.pc-mine{display:grid;gap:6px;padding:12px 14px;border-radius:18px;background:#1c3828}
+.pc-mine>small{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ccfa35}.pc-mine p{margin:0;font-size:13px;color:#b7c9bb}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pc-chips button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:6px 10px;background:#ccfa35;color:#0b1a11;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.pc-legend{display:flex;gap:14px;font-size:11.5px;color:#b7c9bb;padding:0 4px}
+.pc-legend span{display:inline-flex;align-items:center;gap:5px}.pc-legend i{width:10px;height:10px;border-radius:3px}
+.pc-legend i.open{border:1.5px solid #ccfa35}.pc-legend i.mine{background:#ccfa35}.pc-legend i.taken{background:#ffffff26}
+.pc-group{display:grid;gap:8px}
+.pc-group-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px}.pc-group-head strong{font-size:14px}.pc-group-head small{font-size:11.5px;color:#9fb59a}
+.pc-hours{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pc-hours button{display:grid;gap:1px;justify-items:center;padding:8px 2px;border-radius:12px;font:inherit;cursor:pointer}
+.pc-hours button strong{font-size:13px}.pc-hours button small{font-size:9.5px}
+.pc-hours button.open{border:1.5px solid #ccfa3580;background:transparent;color:#eef5ea}.pc-hours button.open small{color:#ccfa35}
+.pc-hours button.mine{border:1.5px solid #ccfa35;background:#ccfa35;color:#0b1a11}.app-shell.v2.dark .pc-hours button.mine small{color:#0b1a11}
+.pc-hours button.taken{border:1.5px solid transparent;background:#ffffff10;color:#8ea592;cursor:not-allowed}
