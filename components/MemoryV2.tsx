@@ -1,0 +1,75 @@
+'use client';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {ArrowLeft,ArrowRight,Check,Eye,EyeOff,Mic,Pause,Play,RotateCcw,Square,Trophy} from 'lucide-react';
+import {service} from '@/lib/service';
+import type {Database} from '@/lib/types';
+
+type Ref={book:string;chapter:number;verse:number};
+const norm=(s:string)=>s.toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim();
+const words=(s:string)=>s.replace(/\s+/g,' ').trim().split(' ');
+type SR={start:()=>void;stop:()=>void;onresult:(e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void;onend:()=>void;onerror:()=>void;continuous:boolean;interimResults:boolean;lang:string};
+const getSR=():(new()=>SR)|null=>{const w=window as unknown as {SpeechRecognition?:new()=>SR;webkitSpeechRecognition?:new()=>SR};return w.SpeechRecognition||w.webkitSpeechRecognition||null};
+
+export function MemoryV2({db,refs}:{db:Database;refs:Ref[]}){
+ const [idx,setIdx]=useState(0),[verse,setVerse]=useState(''),[error,setError]=useState(false),[stage,setStage]=useState<'read'|'blanks'|'recite'>('read');
+ const ref=refs[idx],key=ref.book+' '+ref.chapter+':'+ref.verse,learned=db.user.journey.memory.includes(key);
+ useEffect(()=>{let on=true;setVerse('');setStage('read');service.bible('WEB').then(b=>{if(on){setVerse((b.books.find(x=>x.name===ref.book)?.chapters.find(x=>x.chapter===ref.chapter)?.verses.find(x=>x.verse===ref.verse)?.text||'').replace(/\s+/g,' ').trim());setError(false)}}).catch(()=>{if(on)setError(true)});return()=>{on=false}},[ref]);
+ const total=db.user.journey.memory.length;
+ return <div className="mm-page">
+  <div className="mm-head"><div><h1>Scripture memory</h1><p>Read it, fill the gaps, then hide it and recite out loud.</p></div><span className="mm-badge"><Trophy size={14}/> {total}</span></div>
+  <div className="mm-picker">{refs.map((r,i)=>{const k=r.book+' '+r.chapter+':'+r.verse;return <button key={k} className={(i===idx?'on ':'')+(db.user.journey.memory.includes(k)?'done':'')} onClick={()=>setIdx(i)}>{db.user.journey.memory.includes(k)&&<Check size={12}/>}{r.book.replace(/^(\d)\s/,'$1 ')} {r.chapter}:{r.verse}</button>})}</div>
+  <div className="mm-steps">{(['read','blanks','recite'] as const).map((s,i)=><button key={s} className={stage===s?'on':''} onClick={()=>verse&&setStage(s)}><b>{i+1}</b>{s==='read'?'Read':s==='blanks'?'Fill gaps':'Recite'}</button>)}</div>
+  {error?<p className="mm-card">Scripture unavailable offline until opened online.</p>:!verse?<p className="mm-card">Loading scripture…</p>:
+   stage==='read'?<ReadStage verse={verse} keyRef={key} next={()=>setStage('blanks')}/>:
+   stage==='blanks'?<BlankStage verse={verse} keyRef={key} next={()=>setStage('recite')}/>:
+   <ReciteStage verse={verse} keyRef={key} learned={learned} onLearned={()=>service.profile(u=>{if(!u.journey.memory.includes(key))u.journey.memory.push(key)})} nextVerse={()=>setIdx((idx+1)%refs.length)}/>}
+ </div>
+}
+
+function ReadStage({verse,keyRef,next}:{verse:string;keyRef:string;next:()=>void}){
+ const [reads,setReads]=useState(0);
+ return <section className="mm-card"><small className="mm-ref">{keyRef} · WEB</small><p className="mm-verse">{verse}</p><p className="mm-tip">Read it slowly out loud three times.</p>
+  <div className="mm-dots">{[0,1,2].map(i=><i key={i} className={i<reads?'on':''}/>)}</div>
+  {reads<3?<button className="mm-primary" onClick={()=>setReads(r=>r+1)}>I read it ({reads+1}/3)</button>:<button className="mm-primary" onClick={next}>Next: fill the gaps <ArrowRight size={16}/></button>}</section>
+}
+
+function BlankStage({verse,keyRef,next}:{verse:string;keyRef:string;next:()=>void}){
+ const w=useMemo(()=>words(verse),[verse]);
+ const blanks=useMemo(()=>{const cand=w.map((x,i)=>({i,len:norm(x).length})).filter(x=>x.len>3);const pick=[...cand].sort(()=>Math.random()-.5).slice(0,Math.min(5,Math.max(2,Math.floor(cand.length/3)))).map(x=>x.i).sort((a,b)=>a-b);return pick},[w]);
+ const bank=useMemo(()=>[...blanks].sort(()=>Math.random()-.5),[blanks]);
+ const [filled,setFilled]=useState<Record<number,number>>({}),[wrong,setWrong]=useState<number|null>(null);
+ const nextBlank=blanks.find(b=>filled[b]===undefined);
+ const tap=(wi:number)=>{if(nextBlank===undefined)return;if(norm(w[wi])===norm(w[nextBlank])){setFilled(f=>({...f,[nextBlank]:wi}))}else{setWrong(wi);setTimeout(()=>setWrong(null),500)}};
+ const done=nextBlank===undefined;
+ return <section className="mm-card"><small className="mm-ref">{keyRef}</small>
+  <p className="mm-verse blanks">{w.map((x,i)=>blanks.includes(i)?<span key={i} className={'mm-blank'+(filled[i]!==undefined?' ok':'')+(i===nextBlank?' cur':'')}>{filled[i]!==undefined?x:'\u00a0'.repeat(Math.max(4,x.length))}</span>:<span key={i}>{x} </span>)}</p>
+  <div className="mm-bank">{bank.map(bi=><button key={bi} disabled={Object.values(filled).includes(bi)} className={wrong===bi?'bad':''} onClick={()=>tap(bi)}>{w[bi].replace(/[.,;:!?”“"]/g,'')}</button>)}</div>
+  {done?<button className="mm-primary" onClick={next}>Next: hide it and recite <ArrowRight size={16}/></button>:<p className="mm-tip">Tap the missing words in order.</p>}</section>
+}
+
+function ReciteStage({verse,keyRef,learned,onLearned,nextVerse}:{verse:string;keyRef:string;learned:boolean;onLearned:()=>void;nextVerse:()=>void}){
+ const [hidden,setHidden]=useState(true),[rec,setRec]=useState(false),[url,setUrl]=useState(''),[said,setSaid]=useState(''),[score,setScore]=useState<number|null>(null),[msg,setMsg]=useState(''),[playing,setPlaying]=useState(false);
+ const mr=useRef<MediaRecorder|null>(null),sr=useRef<SR|null>(null),chunks=useRef<Blob[]>([]),audio=useRef<HTMLAudioElement|null>(null),heard=useRef('');
+ useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
+ const grade=(text:string)=>{const target=norm(verse).split(' ');const got=new Set(norm(text).split(' '));const hit=target.filter(t=>got.has(t)).length;return Math.round(hit/target.length*100)};
+ const start=async()=>{setMsg('');setSaid('');setScore(null);heard.current='';if(url){URL.revokeObjectURL(url);setUrl('')}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const m=new MediaRecorder(stream);chunks.current=[];m.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};m.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const b=new Blob(chunks.current,{type:m.mimeType||'audio/webm'});setUrl(URL.createObjectURL(b))};m.start();mr.current=m}catch{setMsg('Microphone permission is needed to record. You can still check yourself by revealing the verse.');return}
+  const S=getSR();if(S){try{const r=new S();r.lang='en-GB';r.continuous=true;r.interimResults=true;r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';heard.current=t;setSaid(t)};r.onend=()=>{};r.onerror=()=>{};r.start();sr.current=r}catch{}}
+  setRec(true)};
+ const stop=()=>{mr.current?.state==='recording'&&mr.current.stop();try{sr.current?.stop()}catch{}setRec(false);
+  setTimeout(()=>{if(heard.current.trim()){const s=grade(heard.current);setScore(s);if(s>=80)onLearned()}else if(!getSR())setMsg('Listen back and compare with the verse. Speech checking is not supported on this browser.');else setMsg('We could not hear clearly. Listen back, or try again a little closer to the mic.')},600)};
+ const play=()=>{if(!url)return;if(playing){audio.current?.pause();return}const a=new Audio(url);audio.current=a;a.onended=()=>setPlaying(false);a.onpause=()=>setPlaying(false);setPlaying(true);void a.play()};
+ return <section className="mm-card"><div className="mm-recite-top"><small className="mm-ref">{keyRef}</small><button className="mm-eye" onClick={()=>setHidden(h=>!h)}>{hidden?<><Eye size={15}/> Peek</>:<><EyeOff size={15}/> Hide</>}</button></div>
+  <p className={'mm-verse'+(hidden?' veiled':'')}>{hidden?words(verse).map((x,i)=><span key={i}>{x[0]}{'_'.repeat(Math.max(0,x.replace(/[^\w]/g,'').length-1))} </span>):verse}</p>
+  <div className="mm-rec">
+   <button className={'mm-mic'+(rec?' on':'')} onClick={()=>rec?stop():void start()} aria-label={rec?'Stop recording':'Start recording'}>{rec?<Square size={26} fill="currentColor"/>:<Mic size={30}/>}</button>
+   <small>{rec?'Recording… recite the verse, then tap stop':'Tap the mic and recite from memory'}</small>
+  </div>
+  {rec&&said&&<p className="mm-live">“{said.trim()}”</p>}
+  {url&&<div className="mm-playback"><button onClick={play}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Listen back'}</button><button onClick={()=>void start()}><RotateCcw size={15}/> Try again</button></div>}
+  {score!==null&&<div className={'mm-score '+(score>=80?'good':score>=50?'mid':'low')}><b>{score}%</b><span>{score>=80?'Excellent! Verse learned 🎉':score>=50?'Nearly there. Peek, then try again.':'Keep practising. Read it again and retry.'}</span></div>}
+  {msg&&<p className="mm-tip">{msg}</p>}
+  {score!==null&&score<80&&!learned&&<button className="mm-ghost" onClick={onLearned}>I recited it correctly</button>}
+  {(learned||(score!==null&&score>=80))&&<button className="mm-primary" onClick={nextVerse}>Next verse <ArrowRight size={16}/></button>}
+ </section>
+}
