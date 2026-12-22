@@ -65,13 +65,12 @@ export function AdminMembers({db,notify}:{db:Database;notify:(s:string)=>void}){
  const [q,setQ]=useState(''),[status,setStatus]=useState('All'),[role,setRole]=useState('All'),[open,setOpen]=useState<string|null>(null);
  const list=db.members.filter(m=>(m.name+' '+(m.email||'')+' '+(m.phone||'')).toLowerCase().includes(q.toLowerCase())&&(status==='All'||(m.status||'Active')===status)&&(role==='All'||m.role===role));
  const set=(id:string,fn:(m:Member)=>void)=>{try{admin()}catch{return notify('Only admins can edit members')}service.mutate(d=>{const m=d.members.find(x=>x.id===id);if(m)fn(m)})};
- const add=()=>{try{admin()}catch{return}const id='m'+uid().slice(0,6);service.mutate(d=>{d.members.unshift({id,name:'New member',role:'Member',status:'Visitor',joined:new Date().toISOString().slice(0,10),showBirthday:true})});setOpen(id)};
  const m=db.members.find(x=>x.id===open);
  return <div className="m3-admin-block">
-  <div className="between"><h2>Members ({db.members.length})</h2><button className="btn secondary" onClick={add}><Plus size={17}/> Add member</button></div>
+  <div className="am-head"><div><h2>Members</h2><small>{db.members.length} signed up in the app</small></div></div>
   <div className="m3-filters"><label className="m3-searchbox"><Search size={16}/><input placeholder="Search name, email or phone" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search members"/></label>
-   <select aria-label="Filter by status" value={status} onChange={e=>setStatus(e.target.value)}><option>All</option>{STATUSES.map(s=><option key={s}>{s}</option>)}</select>
-   <select aria-label="Filter by role" value={role} onChange={e=>setRole(e.target.value)}><option>All</option><option>Member</option><option>Admin</option></select></div>
+   <select aria-label="Filter by status" value={status} onChange={e=>setStatus(e.target.value)}><option value="All">All statuses</option>{STATUSES.map(s=><option key={s}>{s}</option>)}</select>
+   <select aria-label="Filter by role" value={role} onChange={e=>setRole(e.target.value)}><option value="All">All roles</option><option>Member</option><option>Admin</option></select></div>
   <p className="muted small">{list.length} shown</p>
   {list.map(x=><button className="m3-row m3-row-btn" key={x.id} onClick={()=>setOpen(x.id)}><span className="m3-avatar">{initials(x.name)}</span><span className="grow"><strong>{x.name}</strong><small>{x.role} · {x.status||'Active'}{x.birthday?' · 🎂 '+new Date('2000-'+x.birthday.slice(-5)+'T12:00:00').toLocaleDateString('en-GH',{month:'short',day:'numeric'}):''}</small></span><span className={'m3-status '+(x.status||'Active').toLowerCase()}>{x.status||'Active'}</span><ChevronRight size={16}/></button>)}
   {m&&<div className="m3-sheet" role="dialog" aria-label={'Member profile: '+m.name}><div className="m3-sheet-body">
