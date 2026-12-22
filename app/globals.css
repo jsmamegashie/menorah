@@ -3635,3 +3635,20 @@ body:has(.wa-chat) :is(.notch-nav,.bottom-zone,.mini-player){display:none!import
 .wa-send{width:46px!important;height:46px!important;box-shadow:none!important}
 .wa-join{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 .wa-main{padding-bottom:0!important}
+.wa-head-actions{display:flex;gap:8px}
+.wa-pick{width:100%;border:0;border-bottom:1px solid #ffffff0b;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wa-pick svg:last-child{color:#ccfa35}
+.wa-fwd{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-style:italic;color:#9fb59a}
+.wa-fwd-preview{width:100%;margin:0;padding:10px 12px;border-radius:12px;background:#0003;border-left:3px solid #ccfa35;font-size:13px;color:#dfe9da}
+.wa-directory .wa-member .wa-icon-btn{width:36px;height:36px}
+/* community room toolbar like live room */
+body:has(.live-room-refresh) :is(.notch-nav,.bottom-zone,.mini-player){display:none!important}
+.live-room-refresh{padding-bottom:110px!important;min-height:calc(100dvh - 70px)!important}
+.room-stack{display:inline-flex;align-items:center}.room-stack b{width:24px;height:24px;margin-left:-6px;border-radius:50%;display:grid;place-items:center;background:#c9d6c3;color:#24402a;font-size:9px;border:2px solid #0f1f12}
+.room-stack em{font-style:normal;margin-left:8px;font-size:12px;color:#e9f3dd}
+.room-dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px;border-radius:22px;background:#0f1f12e6;backdrop-filter:blur(14px);box-shadow:0 -6px 24px #0005;max-width:560px;margin:0 auto}
+.room-dock>button,.room-dock-gift{display:grid;justify-items:center;align-content:center;gap:3px;min-height:52px;border:0;border-radius:14px;background:transparent;color:#e9f3dd;font:inherit;font-size:10px;cursor:pointer}
+.room-dock>button.on{color:#ccfa35}.room-dock>button:disabled{opacity:.4}
+.room-dock-gift button{background:transparent!important;border:0!important;color:#e9f3dd!important;box-shadow:none!important}
+.room-dock-gift .live-dock-gift{display:grid;place-items:center}
+.live-room-refresh .room-title-line{padding:6px 10px!important;justify-content:space-between!important}.live-room-refresh .room-intro-meta{display:none}
