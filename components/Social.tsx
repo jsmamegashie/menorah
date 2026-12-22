@@ -1,6 +1,6 @@
 'use client';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Search,Phone,Plus,Send,Mic,Smile,X,Reply,Heart,Trash2,Flag,Shield,Check,CheckCheck,ChevronRight,Users,HandHeart,Radio,Sparkles,Clock,UserPlus,LogOut,Image as ImageIcon,Paperclip,Camera,MessageCircle,Forward,Share2} from 'lucide-react';
+import {Search,Phone,Plus,Send,Mic,Smile,X,Reply,Heart,Trash2,Flag,Shield,Check,CheckCheck,ChevronRight,Users,HandHeart,Radio,Sparkles,Clock,UserPlus,LogOut,Image as ImageIcon,Paperclip,Camera,Play,Pause,MessageCircle,Forward,Share2} from 'lucide-react';
 import {service,uid,toggle} from '@/lib/service';
 import {ChatPicker} from './ChatExtras';
 import type {Database,Group,Message,Role} from '@/lib/types';
@@ -32,7 +32,7 @@ export function ChatsList({db,role,go,startCall}:{db:Database;role:Role|null;go:
   <div className="wa-rows">{groups.map(g=>{const last=g.messages.at(-1),n=unread(g),joined=g.members.includes('me');return <button key={g.id} className="wa-row" onClick={()=>go('group',g.id)}>
    <Avatar name={g.name} size={52}/>
    <span className="wa-row-main"><span className="wa-row-top"><strong>{g.name}</strong><small className={n?'fresh':''}>{listTime(last?.date)}</small></span>
-   <span className="wa-row-bottom"><span className="wa-preview">{last?<>{last.author==='me'&&<CheckCheck size={15} className="wa-tick"/>}{last.author!=='me'&&!g.direct&&<b>{nameOf(db,last.author).split(' ')[0]}: </b>}{last.image&&!last.text?'📷 Photo':last.text}</>:<em>{joined?'No messages yet':'Tap to join this group'}</em>}</span>{n>0&&<span className="wa-badge">{n}</span>}{!joined&&!g.direct&&<span className="wa-join-tag">Join</span>}</span></span>
+   <span className="wa-row-bottom"><span className="wa-preview">{last?<>{last.author==='me'&&<CheckCheck size={15} className="wa-tick"/>}{last.author!=='me'&&!g.direct&&<b>{nameOf(db,last.author).split(' ')[0]}: </b>}{last.audio?'🎤 Voice note':last.image&&!last.text?'📷 Photo':last.text}</>:<em>{joined?'No messages yet':'Tap to join this group'}</em>}</span>{n>0&&<span className="wa-badge">{n}</span>}{!joined&&!g.direct&&<span className="wa-join-tag">Join</span>}</span></span>
   </button>})}{!groups.length&&<p className="wa-empty">No chats match.</p>}</div>
   <details className="wa-directory"><summary><Users size={17}/> Members ({db.members.length}) <ChevronRight size={16}/></summary>{db.members.slice(0,12).map(m=><div className="wa-member" key={m.id}><Avatar name={m.name} size={40}/><span className="grow"><strong>{m.name}</strong><small>{m.role}</small></span><button className="wa-icon-btn" aria-label={'Message '+m.name} onClick={()=>openDirect(db,m.id,go)}><MessageCircle size={18}/></button><button className="wa-icon-btn" aria-label={'Call '+m.name} onClick={()=>startCall(m.name)}><Phone size={18}/></button></div>)}</details>
   {picker&&<div className="wa-sheet-wrap" onClick={()=>setPicker(false)}><div className="wa-sheet" onClick={e=>e.stopPropagation()} role="dialog" aria-label="New message"><span className="lr-grip"/><h2>New message</h2>{db.members.filter(m=>m.id!=='me').map(m=><button className="wa-member wa-pick" key={m.id} onClick={()=>{setPicker(false);openDirect(db,m.id,go)}}><Avatar name={m.name} size={40}/><span className="grow"><strong>{m.name}</strong><small>{m.role}</small></span><MessageCircle size={18}/></button>)}</div></div>}
@@ -60,7 +60,7 @@ export function GroupChat({db,group,role,startCall}:{db:Database;group:Group;rol
      <div className="wa-bubble" onClick={()=>setMenu(menu===m.id?null:m.id)}>
       {!mine&&!chain&&!direct&&<span className="wa-author" style={{color:tone(nameOf(db,m.author))}}>{nameOf(db,m.author)}</span>}
       {m.forwarded&&<span className="wa-fwd"><Forward size={12}/> Forwarded</span>}{quoted&&<span className="wa-quote" style={{borderColor:tone(nameOf(db,quoted.author))}}><b style={{color:tone(nameOf(db,quoted.author))}}>{nameOf(db,quoted.author)}</b>{quoted.text.slice(0,90)}</span>}
-      {m.image&&<img className="wa-photo" src={m.image} alt="Shared photo"/>}
+      {m.image&&<img className="wa-photo" src={m.image} alt="Shared photo"/>}{m.audio&&<VoiceNote src={m.audio} secs={m.audioSecs||0}/>}
       {m.text&&<span className="wa-text">{fmt(m.text)}</span>}
       <span className="wa-meta">{hhmm(m.date)}{mine&&<CheckCheck size={15} className="wa-read"/>}</span>
       {m.reactions.length>0&&<span className="wa-react">❤️ {m.reactions.length>1?m.reactions.length:''}</span>}
@@ -70,7 +70,7 @@ export function GroupChat({db,group,role,startCall}:{db:Database;group:Group;rol
    </React.Fragment>})}
    {!msgs.length&&<div className="wa-system">No messages yet. Say hello 👋</div>}
   </div>
-  {joined?<WaComposer db={db} reply={reply} clear={()=>setReply(null)} onSend={(t,img)=>{service.send(group.id,t,reply?.id,img);setReply(null)}}/>:<button className="wa-join" onClick={()=>service.mutate(d=>{d.groups.find(g=>g.id===group.id)!.members.push('me')})}><UserPlus size={18}/> Join group to chat</button>}
+  {joined?<WaComposer db={db} reply={reply} clear={()=>setReply(null)} onSend={(t,img)=>{service.send(group.id,t,reply?.id,img);setReply(null)}} onVoice={(a,sec)=>{const rid=reply?.id;service.mutate(d=>{const g=d.groups.find(x=>x.id===group.id);if(g)g.messages.push({id:uid(),author:'me',text:'',audio:a,audioSecs:sec,reply:rid,date:new Date().toISOString(),reactions:[]})});setReply(null)}}/>:<button className="wa-join" onClick={()=>service.mutate(d=>{d.groups.find(g=>g.id===group.id)!.members.push('me')})}><UserPlus size={18}/> Join group to chat</button>}
   {fwd&&<div className="wa-sheet-wrap" onClick={()=>setFwd(null)}><div className="wa-sheet" onClick={e=>e.stopPropagation()} role="dialog" aria-label="Forward message"><span className="lr-grip"/><h2>Forward to…</h2><p className="wa-fwd-preview">{fwd.image&&!fwd.text?'📷 Photo':fwd.text.slice(0,120)}</p>
    <h3>Groups</h3>{db.groups.filter(g=>!g.direct&&g.members.includes('me')&&g.id!==group.id).map(g=><button key={g.id} className="wa-member wa-pick" onClick={()=>{service.mutate(d=>{const t=d.groups.find(x=>x.id===g.id);if(t)t.messages.push({id:uid(),author:'me',text:fwd.text,image:fwd.image,date:new Date().toISOString(),reactions:[],forwarded:true})});setFwd(null);alert('Forwarded to '+g.name)}}><Avatar name={g.name} size={40}/><span className="grow"><strong>{g.name}</strong><small>Group</small></span><Forward size={16}/></button>)}
    <h3>Members</h3>{db.members.filter(m=>m.id!=='me'&&m.id!==group.direct).map(m=><button key={m.id} className="wa-member wa-pick" onClick={()=>{const id='dm-'+m.id;service.mutate(d=>{let t=d.groups.find(x=>x.id===id);if(!t){t={id,name:m.name,description:'',members:['me',m.id],admins:[],messages:[],direct:m.id};d.groups.push(t)}t.messages.push({id:uid(),author:'me',text:fwd.text,image:fwd.image,date:new Date().toISOString(),reactions:[],forwarded:true})});setFwd(null);alert('Sent to '+m.name)}}><Avatar name={m.name} size={40}/><span className="grow"><strong>{m.name}</strong><small>Direct message</small></span><Forward size={16}/></button>)}
@@ -85,8 +85,18 @@ export function GroupChat({db,group,role,startCall}:{db:Database;group:Group;rol
  </div>
 }
 
-function WaComposer({db,reply,clear,onSend}:{db:Database;reply:Message|null;clear:()=>void;onSend:(t:string,img?:string)=>void}){
+function WaComposer({db,reply,clear,onSend,onVoice}:{db:Database;reply:Message|null;clear:()=>void;onSend:(t:string,img?:string)=>void;onVoice:(audio:string,secs:number)=>void}){
  const [text,setText]=useState(''),[image,setImage]=useState<string>(),[picker,setPicker]=useState(false),[caret,setCaret]=useState(0);
+ const [rec,setRec]=useState<null|{start:number}>(null),[secs,setSecs]=useState(0),[recErr,setRecErr]=useState('');const mr=useRef<MediaRecorder|null>(null),chunks=useRef<Blob[]>([]),cancelRef=useRef(false);
+ useEffect(()=>{if(!rec)return;const t=setInterval(()=>setSecs(Math.floor((Date.now()-rec.start)/1000)),250);return()=>clearInterval(t)},[rec]);
+ const startRec=async()=>{setRecErr('');if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){setRecErr('Voice notes are not supported on this browser.');return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(stream);chunks.current=[];cancelRef.current=false;
+   r.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};
+   r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const start=startRef.current;const dur=Math.max(1,Math.round((Date.now()-start)/1000));if(cancelRef.current||!chunks.current.length)return;const blob=new Blob(chunks.current,{type:r.mimeType||'audio/webm'});if(blob.size>4*1024*1024){setRecErr('That note is too long. Keep it under about 3 minutes.');return}const fr=new FileReader();fr.onload=()=>onVoice(String(fr.result),dur);fr.readAsDataURL(blob)};
+   mr.current=r;startRef.current=Date.now();r.start();setSecs(0);setRec({start:Date.now()})}catch{setRecErr('Allow microphone access to record a voice note.')}};
+ const startRef=useRef(0);
+ const stopRec=(cancel=false)=>{cancelRef.current=cancel;mr.current?.stop();mr.current=null;setRec(null)};
+ useEffect(()=>()=>{cancelRef.current=true;mr.current?.stop()},[]);
  const ta=useRef<HTMLTextAreaElement>(null);
  useEffect(()=>{const t=ta.current;if(t){t.style.height='0';t.style.height=Math.min(120,t.scrollHeight)+'px'}},[text]);
  const send=()=>{if(!text.trim()&&!image)return;onSend(text.trim(),image);setText('');setImage(undefined);setPicker(false)};
@@ -99,8 +109,9 @@ function WaComposer({db,reply,clear,onSend}:{db:Database;reply:Message|null;clea
   {reply&&<div className="wa-replying"><span style={{borderColor:tone(nameOf(db,reply.author))}}><b style={{color:tone(nameOf(db,reply.author))}}>{nameOf(db,reply.author)}</b>{reply.text.slice(0,80)}</span><button aria-label="Cancel reply" onClick={clear}><X size={18}/></button></div>}
   {image&&<div className="wa-replying"><img src={image} alt="Attachment preview"/><button aria-label="Remove photo" onClick={()=>setImage(undefined)}><X size={18}/></button></div>}
   {people.length>0&&<div className="cx-mentions" role="listbox" aria-label="Mention someone">{people.map(p=><button key={p.id} role="option" aria-selected="false" onMouseDown={e=>e.preventDefault()} onClick={()=>mention(p.name)}><span className="cx-av" style={{background:tone(p.name)}}>{p.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</span>{p.name}</button>)}</div>}
-  <div className="wa-input-row"><div className="wa-input"><button className="wa-plain" aria-label={picker?'Show keyboard':'Emoji, GIFs and stickers'} aria-expanded={picker} onClick={()=>setPicker(v=>!v)}>{picker?<X size={20}/>:<Smile size={21}/>}</button><textarea ref={ta} rows={1} aria-label="Message" placeholder="Message · type @ to mention" value={text} onFocus={()=>setPicker(false)} onSelect={e=>setCaret((e.target as HTMLTextAreaElement).selectionStart)} onChange={e=>{setText(e.target.value);setCaret(e.target.selectionStart)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(pointer:fine)').matches){e.preventDefault();if(people.length)mention(people[0].name);else send()}}}/><label className="wa-plain" aria-label="Attach a file"><Paperclip size={20}/><input type="file" accept="image/*" hidden onChange={e=>pickFile(e.target.files?.[0])}/></label><label className="wa-plain" aria-label="Send a photo"><Camera size={20}/><input type="file" accept="image/*" capture="environment" hidden onChange={e=>pickFile(e.target.files?.[0])}/></label></div>
-  <button className="wa-send" aria-label={text.trim()||image?'Send message':'Voice notes are not available in the prototype'} onClick={()=>{if(text.trim()||image)send()}}>{text.trim()||image?<Send size={20}/>:<Mic size={20}/>}</button></div>
+  <div className="wa-input-row">{rec?<div className="wa-input vn-rec"><button className="wa-plain" aria-label="Cancel voice note" onClick={()=>stopRec(true)}><Trash2 size={20}/></button><span className="vn-dot"/><span className="vn-time">{Math.floor(secs/60)}:{String(secs%60).padStart(2,"0")}</span><span className="vn-live">{Array.from({length:18}).map((_,i)=><i key={i} style={{animationDelay:(i*0.07)+"s"}}/>)}</span><small>Tap send when done</small></div>:<div className="wa-input"><button className="wa-plain" aria-label={picker?'Show keyboard':'Emoji, GIFs and stickers'} aria-expanded={picker} onClick={()=>setPicker(v=>!v)}>{picker?<X size={20}/>:<Smile size={21}/>}</button><textarea ref={ta} rows={1} aria-label="Message" placeholder="Message" value={text} onFocus={()=>setPicker(false)} onSelect={e=>setCaret((e.target as HTMLTextAreaElement).selectionStart)} onChange={e=>{setText(e.target.value);setCaret(e.target.selectionStart)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(pointer:fine)').matches){e.preventDefault();if(people.length)mention(people[0].name);else send()}}}/><label className="wa-plain" aria-label="Attach a file"><Paperclip size={20}/><input type="file" accept="image/*" hidden onChange={e=>pickFile(e.target.files?.[0])}/></label><label className="wa-plain" aria-label="Send a photo"><Camera size={20}/><input type="file" accept="image/*" capture="environment" hidden onChange={e=>pickFile(e.target.files?.[0])}/></label></div>}
+  {rec?<button className="wa-send rec" aria-label="Send voice note" onClick={()=>stopRec(false)}><Send size={20}/></button>:<button className="wa-send" aria-label={text.trim()||image?'Send message':'Record a voice note'} onClick={()=>{if(text.trim()||image)send();else void startRec()}}>{text.trim()||image?<Send size={20}/>:<Mic size={20}/>}</button>}</div>
+  {recErr&&<p className="vn-err">{recErr}</p>}
   {picker&&<ChatPicker onEmoji={insert} onImage={src=>{onSend('',src);setPicker(false)}}/>}
  </div>
 }
@@ -148,4 +159,14 @@ export function PrayerHourWatcher({db,go}:{db:Database;go:Go}){
  if(!show)return null;
  const h=+show.slice(0,2),label=(h%12||12)+(h<12?'am':'pm');
  return <div className="pc-alert" role="alert"><span className="pc-alert-dot"/><span className="grow"><strong>Your {label} prayer hour has started</strong><small>Join others in the live prayer room now.</small></span><button onClick={()=>{setShow('');go('room','prayer')}}>Join</button><button className="pc-x" aria-label="Dismiss" onClick={()=>setShow('')}><X size={16}/></button></div>
+}
+
+function VoiceNote({src,secs}:{src:string;secs:number}){
+ const a=useRef<HTMLAudioElement>(null);const [play,setPlay]=useState(false),[pos,setPos]=useState(0);
+ const bars=useMemo(()=>Array.from({length:28},(_,i)=>6+Math.round(Math.abs(Math.sin(i*1.7+secs))*16)),[secs]);
+ const total=secs||1,shown=play||pos>0?Math.floor(pos):total;
+ return <div className="vn" onClick={e=>e.stopPropagation()}><button className="vn-play" aria-label={play?'Pause voice note':'Play voice note'} onClick={()=>{const el=a.current;if(!el)return;if(el.paused){void el.play()}else el.pause()}}>{play?<Pause size={18}/>:<Play size={18}/>}</button>
+  <span className="vn-bars">{bars.map((h,i)=><i key={i} style={{height:h}} className={i/bars.length<pos/total?'on':''}/>)}</span>
+  <small>{Math.floor(shown/60)}:{String(shown%60).padStart(2,'0')}</small>
+  <audio ref={a} src={src} preload="metadata" onPlay={()=>setPlay(true)} onPause={()=>setPlay(false)} onEnded={()=>{setPlay(false);setPos(0)}} onTimeUpdate={e=>setPos((e.target as HTMLAudioElement).currentTime)}/></div>
 }

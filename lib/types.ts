@@ -20,7 +20,7 @@ export interface OutreachProgram {id:string;title:string;date:string;location:st
 export interface StoreProduct {id:string;name:string;description:string;price:number;category:'Books'|'Stationery'|'Merchandise'|'Tickets'|'Other';stock:number;active:boolean;image?:string}
 export interface PastorQuestion {id:string;topic:string;text:string;anonymous:boolean;author:string;date:string;answer?:string;answeredAt?:string;published:boolean}
 export interface Livestream {id:string;title:string;description:string;scheduledFor:string;status:'Scheduled'|'Live'|'Ended';youtubeId?:string;replayId?:string}
-export interface Message {id:string;author:string;text:string;date:string;reply?:string;image?:string;reactions:string[];priorityUntil?:string;forwarded?:boolean}
+export interface Message {id:string;author:string;text:string;date:string;reply?:string;image?:string;audio?:string;audioSecs?:number;reactions:string[];priorityUntil?:string;forwarded?:boolean}
 export interface Group {id:string;name:string;description:string;members:string[];admins:string[];messages:Message[];direct?:string}
 export interface Testimony {id:string;author:string;title:string;body:string;category:string;approved:boolean;reactions:string[];photo?:string}
 export interface Prayer {id:string;author:string;body:string;answered:boolean;prayed:string[]}
