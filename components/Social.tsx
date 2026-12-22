@@ -1,7 +1,8 @@
 'use client';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Search,Phone,Plus,Send,Mic,Smile,X,Reply,Heart,Trash2,Flag,Shield,Check,CheckCheck,ChevronRight,Users,HandHeart,Radio,Sparkles,Clock,UserPlus,LogOut,Image as ImageIcon,Bold,Italic,MessageCircle,Forward,Share2} from 'lucide-react';
+import {Search,Phone,Plus,Send,Mic,Smile,X,Reply,Heart,Trash2,Flag,Shield,Check,CheckCheck,ChevronRight,Users,HandHeart,Radio,Sparkles,Clock,UserPlus,LogOut,Image as ImageIcon,Paperclip,Camera,MessageCircle,Forward,Share2} from 'lucide-react';
 import {service,uid,toggle} from '@/lib/service';
+import {ChatPicker} from './ChatExtras';
 import type {Database,Group,Message,Role} from '@/lib/types';
 
 type Go=(name:string,id?:string)=>void;
@@ -85,17 +86,22 @@ export function GroupChat({db,group,role,startCall}:{db:Database;group:Group;rol
 }
 
 function WaComposer({db,reply,clear,onSend}:{db:Database;reply:Message|null;clear:()=>void;onSend:(t:string,img?:string)=>void}){
- const [text,setText]=useState(''),[image,setImage]=useState<string>(),[tools,setTools]=useState(false);
+ const [text,setText]=useState(''),[image,setImage]=useState<string>(),[picker,setPicker]=useState(false),[caret,setCaret]=useState(0);
  const ta=useRef<HTMLTextAreaElement>(null);
  useEffect(()=>{const t=ta.current;if(t){t.style.height='0';t.style.height=Math.min(120,t.scrollHeight)+'px'}},[text]);
- const send=()=>{if(!text.trim()&&!image)return;onSend(text.trim(),image);setText('');setImage(undefined);setTools(false)};
- const wrap=(m:string)=>setText(x=>x?m+x+m:m+'text'+m);
+ const send=()=>{if(!text.trim()&&!image)return;onSend(text.trim(),image);setText('');setImage(undefined);setPicker(false)};
+ const before=text.slice(0,caret),m=before.match(/(^|\s)@([\w'’-]*)$/),q=m?m[2].toLowerCase():null;
+ const people=q===null?[]:db.members.filter(x=>x.name.toLowerCase().includes(q)).slice(0,6);
+ const mention=(name:string)=>{if(!m)return;const start=caret-m[2].length-1;const next=text.slice(0,start)+'@'+name+' '+text.slice(caret);setText(next);const pos=start+name.length+2;setCaret(pos);requestAnimationFrame(()=>{ta.current?.focus();ta.current?.setSelectionRange(pos,pos)})};
+ const pickFile=(f?:File)=>{if(!f)return;if(f.size>5*1024*1024)return alert('Choose an image under 5 MB.');const r=new FileReader();r.onload=()=>setImage(String(r.result));r.readAsDataURL(f)};
+ const insert=(e:string)=>{const pos=ta.current?.selectionStart??text.length;setText(text.slice(0,pos)+e+text.slice(pos));setCaret(pos+e.length)};
  return <div className="wa-compose">
   {reply&&<div className="wa-replying"><span style={{borderColor:tone(nameOf(db,reply.author))}}><b style={{color:tone(nameOf(db,reply.author))}}>{nameOf(db,reply.author)}</b>{reply.text.slice(0,80)}</span><button aria-label="Cancel reply" onClick={clear}><X size={18}/></button></div>}
   {image&&<div className="wa-replying"><img src={image} alt="Attachment preview"/><button aria-label="Remove photo" onClick={()=>setImage(undefined)}><X size={18}/></button></div>}
-  {tools&&<div className="wa-tools"><button onClick={()=>wrap('**')} aria-label="Bold"><Bold size={18}/></button><button onClick={()=>wrap('*')} aria-label="Italic"><Italic size={18}/></button><select aria-label="Mention a member" value="" onChange={e=>setText(t=>t+(t&&!t.endsWith(' ')?' ':'')+'@'+e.target.value+' ')}><option value="">@ Mention</option>{db.members.map(m=><option key={m.id} value={m.name}>{m.name}</option>)}</select><label className="wa-attach" aria-label="Attach photo"><ImageIcon size={18}/><input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024)return alert('Choose an image under 5 MB.');const r=new FileReader();r.onload=()=>setImage(String(r.result));r.readAsDataURL(f)}}/></label></div>}
-  <div className="wa-input-row"><div className="wa-input"><button className="wa-plain" aria-label="More options" aria-expanded={tools} onClick={()=>setTools(v=>!v)}>{tools?<X size={20}/>:<Smile size={20}/>}</button><textarea ref={ta} rows={1} aria-label="Message" placeholder="Message" value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(pointer:fine)').matches){e.preventDefault();send()}}}/><label className="wa-plain" aria-label="Attach photo"><Plus size={20}/><input type="file" accept="image/*" hidden onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024)return alert('Choose an image under 5 MB.');const r=new FileReader();r.onload=()=>setImage(String(r.result));r.readAsDataURL(f)}}/></label></div>
+  {people.length>0&&<div className="cx-mentions" role="listbox" aria-label="Mention someone">{people.map(p=><button key={p.id} role="option" aria-selected="false" onMouseDown={e=>e.preventDefault()} onClick={()=>mention(p.name)}><span className="cx-av" style={{background:tone(p.name)}}>{p.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</span>{p.name}</button>)}</div>}
+  <div className="wa-input-row"><div className="wa-input"><button className="wa-plain" aria-label={picker?'Show keyboard':'Emoji, GIFs and stickers'} aria-expanded={picker} onClick={()=>setPicker(v=>!v)}>{picker?<X size={20}/>:<Smile size={21}/>}</button><textarea ref={ta} rows={1} aria-label="Message" placeholder="Message · type @ to mention" value={text} onFocus={()=>setPicker(false)} onSelect={e=>setCaret((e.target as HTMLTextAreaElement).selectionStart)} onChange={e=>{setText(e.target.value);setCaret(e.target.selectionStart)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(pointer:fine)').matches){e.preventDefault();if(people.length)mention(people[0].name);else send()}}}/><label className="wa-plain" aria-label="Attach a file"><Paperclip size={20}/><input type="file" accept="image/*" hidden onChange={e=>pickFile(e.target.files?.[0])}/></label><label className="wa-plain" aria-label="Send a photo"><Camera size={20}/><input type="file" accept="image/*" capture="environment" hidden onChange={e=>pickFile(e.target.files?.[0])}/></label></div>
   <button className="wa-send" aria-label={text.trim()||image?'Send message':'Voice notes are not available in the prototype'} onClick={()=>{if(text.trim()||image)send()}}>{text.trim()||image?<Send size={20}/>:<Mic size={20}/>}</button></div>
+  {picker&&<ChatPicker onEmoji={insert} onImage={src=>{onSend('',src);setPicker(false)}}/>}
  </div>
 }
 

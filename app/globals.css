@@ -3819,3 +3819,19 @@ body:has(.live-room-refresh) :is(.notch-nav,.bottom-zone,.mini-player){display:n
 .rhe-msg{margin:10px 2px 0;color:#f2d58f;font-size:13px}
 .rhe .cg-primary{width:100%;margin-top:14px}
 .lx-wrap{z-index:10000}
+/* chat picker + mentions */
+.wa-input .wa-plain+textarea+.wa-plain+.wa-plain{margin-left:-4px}
+.cx-panel{margin-top:8px;border-radius:20px;background:#0f2218;border:1px solid #ffffff12;padding:8px;height:280px;display:flex;flex-direction:column;gap:8px}
+.cx-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:12px;background:#ffffff0a}
+.cx-tabs button{padding:8px;border:0;border-radius:10px;background:transparent;color:#cfe0c8;font:inherit;font-size:13px;font-weight:800}.cx-tabs button.on{background:#ccfa35;color:#0b1a11}
+.cx-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cx-cats button{flex:none;padding:5px 11px;border-radius:99px;border:1px solid #ffffff14;background:transparent;color:#a9bfa4;font:inherit;font-size:12px;font-weight:700}.cx-cats button.on{color:#ccfa35;border-color:#ccfa3566}
+.cx-emoji{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.cx-emoji button{border:0;background:transparent;font-size:25px;padding:6px 0;border-radius:10px;line-height:1}.cx-emoji button:active{background:#ffffff14}
+.cx-gifs,.cx-stickers{flex:1;overflow:auto;display:grid;gap:8px;align-content:start}
+.cx-gifs{grid-template-columns:repeat(2,1fr)}.cx-stickers{grid-template-columns:repeat(4,1fr)}
+.cx-gifs button,.cx-stickers button{border:0;padding:0;background:transparent;border-radius:14px;overflow:hidden}
+.cx-gifs img,.cx-stickers img{width:100%;display:block}
+.cx-mentions{margin-bottom:8px;border-radius:16px;background:#0f2218;border:1px solid #ffffff14;padding:6px;display:grid;gap:2px;box-shadow:0 10px 30px #0007;max-height:230px;overflow:auto}
+.cx-mentions button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:#eaf3e5;font:inherit;font-size:14px;font-weight:700;text-align:left}
+.cx-mentions button:hover,.cx-mentions button:focus{background:#ffffff0d}
+.cx-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#0b1a11;font-weight:800}
