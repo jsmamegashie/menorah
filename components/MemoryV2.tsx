@@ -7,7 +7,7 @@ import type {Database} from '@/lib/types';
 type Ref={book:string;chapter:number;verse:number};
 const norm=(s:string)=>s.toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim();
 const words=(s:string)=>s.replace(/\s+/g,' ').trim().split(' ');
-type SR={start:()=>void;stop:()=>void;onresult:(e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void;onend:()=>void;onerror:()=>void;continuous:boolean;interimResults:boolean;lang:string};
+type SR={start:()=>void;stop:()=>void;onresult:(e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void;onend:()=>void;onerror:(e?:unknown)=>void;continuous:boolean;interimResults:boolean;lang:string};
 const getSR=():(new()=>SR)|null=>{const w=window as unknown as {SpeechRecognition?:new()=>SR;webkitSpeechRecognition?:new()=>SR};return w.SpeechRecognition||w.webkitSpeechRecognition||null};
 
 export function MemoryV2({db,refs}:{db:Database;refs:Ref[]}){
@@ -53,12 +53,18 @@ function ReciteStage({verse,keyRef,learned,onLearned,nextVerse}:{verse:string;ke
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
  const missedOf=(text:string)=>{const got=new Set(norm(text).split(' '));return Array.from(new Set(norm(verse).split(' ').filter(t=>!got.has(t))))};
  const grade=(text:string)=>{const target=norm(verse).split(' ');const got=new Set(norm(text).split(' '));const hit=target.filter(t=>got.has(t)).length;return Math.round(hit/target.length*100)};
- const start=async()=>{setMsg('');setSaid('');setScore(null);heard.current='';if(url){URL.revokeObjectURL(url);setUrl('')}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const m=new MediaRecorder(stream);chunks.current=[];m.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};m.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const b=new Blob(chunks.current,{type:m.mimeType||'audio/webm'});setUrl(URL.createObjectURL(b))};m.start();mr.current=m}catch{setMsg('Microphone permission is needed to record. You can still check yourself by revealing the verse.');return}
-  const S=getSR();if(S){try{const r=new S();r.lang='en-GB';r.continuous=true;r.interimResults=true;r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';heard.current=t;setSaid(t)};r.onend=()=>{};r.onerror=()=>{};r.start();sr.current=r}catch{}}
-  setRec(true)};
- const stop=()=>{mr.current?.state==='recording'&&mr.current.stop();try{sr.current?.stop()}catch{}setRec(false);
-  setTimeout(()=>{if(heard.current.trim()){const s=grade(heard.current);setScore(s);if(s>=80)onLearned();else setHidden(true)}else if(!getSR())setMsg('Listen back and compare with the verse. Speech checking is not supported on this browser.');else setMsg('We could not hear clearly. Listen back, or try again a little closer to the mic.')},600)};
+ const live=useRef(false),finals=useRef(''),interim=useRef('');
+ const startSR=(S:new()=>SR)=>{const r=new S();r.lang='en-GB';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{let f='',it='';const res=e.results as unknown as ArrayLike<ArrayLike<{transcript:string}>&{isFinal?:boolean}>;for(let k=0;k<res.length;k++){const x=res[k];if(x.isFinal)f+=x[0].transcript+' ';else it+=x[0].transcript+' '}interim.current=it;heard.current=(finals.current+f+it).trim();setSaid(heard.current);(r as unknown as {_f:string})._f=f};
+  r.onend=()=>{const f=(r as unknown as {_f?:string})._f||'';finals.current+=f;interim.current='';if(live.current){try{startSR(S)}catch{}}};
+  r.onerror=(ev:unknown)=>{const err=(ev as {error?:string})?.error;if(err==='not-allowed'||err==='service-not-allowed'){live.current=false;setRec(false);setMsg('Microphone permission was blocked. Allow the microphone for this site, or type the verse below.')}};
+  r.start();sr.current=r};
+ const start=async()=>{setMsg('');setSaid('');setScore(null);heard.current='';finals.current='';interim.current='';if(url){URL.revokeObjectURL(url);setUrl('')}
+  const S=getSR();
+  if(S){try{live.current=true;startSR(S);setRec(true)}catch{live.current=false;setMsg('Could not start listening. Try again.')}return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const m=new MediaRecorder(stream);chunks.current=[];m.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};m.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const b=new Blob(chunks.current,{type:m.mimeType||'audio/webm'});setUrl(URL.createObjectURL(b))};m.start();mr.current=m;setRec(true)}catch{setMsg('Microphone permission is needed to record. You can also type the verse below.')}};
+ const stop=()=>{live.current=false;mr.current?.state==='recording'&&mr.current.stop();try{sr.current?.stop()}catch{}setRec(false);
+  setTimeout(()=>{const text=(heard.current||finals.current).trim();if(text){setSaid(text);const s=grade(text);setScore(s);if(s>=80)onLearned();else setHidden(true)}else if(!getSR())setMsg('Speech checking is not supported on this browser. Type the verse below to be scored.');else setMsg('We did not catch any words. Tap the mic and speak clearly, then tap stop when you finish.')},900)};
  const play=()=>{if(!url)return;if(playing){audio.current?.pause();return}const a=new Audio(url);audio.current=a;a.onended=()=>setPlaying(false);a.onpause=()=>setPlaying(false);setPlaying(true);void a.play()};
  const missed=score!==null&&score<80?missedOf(said):[];
  return <section className="mm-card"><div className="mm-recite-top"><small className="mm-ref">{keyRef}</small><button className="mm-eye" onClick={()=>setHidden(h=>!h)}>{hidden?<><Eye size={15}/> Peek</>:<><EyeOff size={15}/> Hide</>}</button></div>
@@ -69,7 +75,8 @@ function ReciteStage({verse,keyRef,learned,onLearned,nextVerse}:{verse:string;ke
   </div>
   {(()=>null)()}{rec&&said&&<p className="mm-live">“{said.trim()}”</p>}
   {url&&<div className="mm-playback"><button onClick={play}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Listen back'}</button><button onClick={()=>void start()}><RotateCcw size={15}/> Try again</button></div>}
-  {score!==null&&<div className={'mm-score '+(score>=80?'good':score>=50?'mid':'low')}><b>{score}%</b><span>{score>=80?'Excellent! Verse learned 🎉':score>=50?'Nearly there. Peek, then try again.':'Keep practising. Read it again and retry.'}</span></div>}
+  {score!==null&&said&&<p className="mm-heard"><small>We heard</small>“{said}”</p>}
+  {score!==null&&<div className={'mm-score '+(score>=80?'good':score>=50?'mid':'low')}><b>{score}%</b><span>{score>=80?'Excellent! Verse learned':score>=50?'Nearly there. Peek, then try again.':'Keep practising. Read it again and retry.'}</span></div>}
   {msg&&<p className="mm-tip">{msg}</p>}
   {score!==null&&score<80&&<div className="mm-missed"><small>Words you missed</small><p>{missed.slice(0,12).join(' · ')}</p><button className="mm-primary" onClick={()=>void start()}><RotateCcw size={16}/> Try again</button></div>}
   {!srOK&&!rec&&<div className="mm-type"><small>Speech checking is not available on this browser. Type the verse from memory instead:</small><textarea value={typed} onChange={e=>setTyped(e.target.value)} placeholder="Type the verse…"/><button className="mm-primary" disabled={!typed.trim()} onClick={()=>{const sc=grade(typed);setScore(sc);setSaid(typed);if(sc>=80)onLearned()}}>Check my answer</button></div>}

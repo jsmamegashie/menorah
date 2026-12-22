@@ -1,12 +1,12 @@
 'use client';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,RotateCcw,Shuffle,Lightbulb,Check,Delete,Trophy} from 'lucide-react';
+import {ArrowLeft,RotateCcw,Shuffle,Lightbulb,Check,Delete,Trophy,Search,Grid3x3,Puzzle} from 'lucide-react';
 
 export type WordGameKind='search'|'scrabble'|'scramble';
-export const WORD_GAMES:{id:WordGameKind;name:string;sub:string;emoji:string}[]=[
- {id:'search',name:'Word search',sub:'Find hidden Bible words',emoji:'🔎'},
- {id:'scrabble',name:'Scripture Scrabble',sub:'Build words from 7 tiles',emoji:'🔤'},
- {id:'scramble',name:'Word puzzle',sub:'Unscramble the Bible word',emoji:'🧩'},
+export const WORD_GAMES:{id:WordGameKind;name:string;sub:string;emoji:string;icon:typeof Search}[]=[
+ {id:'search',name:'Word search',sub:'Find hidden Bible words',emoji:'',icon:Search},
+ {id:'scrabble',name:'Scripture Scrabble',sub:'Build words from 7 tiles',emoji:'',icon:Grid3x3},
+ {id:'scramble',name:'Word puzzle',sub:'Unscramble the Bible word',emoji:'',icon:Puzzle},
 ];
 const SETS=[
  {theme:'Disciples',words:['PETER','ANDREW','JAMES','JOHN','PHILIP','THOMAS','MATTHEW','JUDAS']},
@@ -53,7 +53,7 @@ function WordSearch({onScore}:{onScore?:(n:number,done?:boolean)=>void}){
   <div className="ws-grid" style={{gridTemplateColumns:`repeat(${SIZE},1fr)`}} onPointerUp={end} onPointerLeave={end} onPointerMove={onPointer}>
    {data.grid.map((ch,i)=><span key={i} data-cell={i} className={(sel.includes(i)?'sel ':'')+(foundCells.has(i)?'found':'')} onPointerDown={e=>{(e.target as HTMLElement).releasePointerCapture?.(e.pointerId);start(i)}}>{ch}</span>)}
   </div>
-  {flash&&<p className="wg-flash">Found {flash}! 🎉</p>}
+  {flash&&<p className="wg-flash"><Check size={15}/> Found {flash}!</p>}
   <div className="ws-words">{data.placed.map(p=><span key={p.w} className={found.includes(p.w)?'done':''}>{p.w}</span>)}</div>
   {done&&<div className="wg-win"><Trophy size={22}/> All words found. Well done!</div>}
   <button className="wg-secondary" onClick={()=>{setSet(rnd(SETS.filter(s=>s!==set)));setFound([])}}><RotateCcw size={16}/> New puzzle</button>
@@ -92,7 +92,7 @@ function Scramble({onScore}:{onScore?:(n:number,done?:boolean)=>void}){
   <div className={'sc-board slots '+state}>{[...cur.w].map((_,i)=><span key={i} className={'sc-slot'+(guess[i]?' on':'')}>{guess[i]||''}</span>)}</div>
   <div className="sc-rack wrap">{letters.map((c,i)=><button key={i} className={'sc-tile'+(pick.includes(i)?' used':'')} disabled={pick.includes(i)||state!==''} onClick={()=>setPick(p=>[...p,i])}>{c}</button>)}</div>
   <div className="wg-actions"><button className="wg-icon" aria-label="Remove last letter" onClick={()=>setPick(p=>p.slice(0,-1))}><Delete size={18}/></button><button className="wg-secondary grow" onClick={()=>{setN(x=>x+1);setPick([]);setHint(false)}}>Skip</button></div>
-  {state==='right'&&<p className="wg-flash">Correct! {cur.w} 🎉</p>}
+  {state==='right'&&<p className="wg-flash"><Check size={15}/> Correct! {cur.w}</p>}
  </div>
 }
 
