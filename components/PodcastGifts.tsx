@@ -12,7 +12,7 @@ export function WalletTrigger({db,room,joined=false,iconOnly=false}:{db:Database
  useEffect(()=>{if(!celebration)return;const timer=setTimeout(()=>setCelebration(null),iconOnly?3000:4000);return()=>clearTimeout(timer)},[celebration,iconOnly]);
  return <>
  <div className={iconOnly?'live-dock-gift':'podcast-wallet-actions '+(!room?'lobby-wallet':'')}>
- {room&&<button className={iconOnly?"live-dock-button live-gift-icon":"podcast-gift-trigger"} aria-label="Send gift" title="Send gift" onClick={()=>setSheet('gifts')} disabled={!joined||!room.speakers.some(id=>id!=='me')}><Gift size={iconOnly?23:19}/>{!iconOnly&&<span>Send gift</span>}</button>}
+ {room&&<button className={iconOnly?"live-dock-button live-gift-icon":"podcast-gift-trigger"} aria-label="Send gift" title="Send gift" onClick={()=>setSheet('gifts')} ><Gift size={iconOnly?23:19}/>{!iconOnly&&<span>Send gift</span>}</button>}
  {!iconOnly&&<button className="token-wallet-trigger" aria-label="Token wallet" onClick={()=>setSheet('tokens')}><span className="token-coin"><Coins size={17}/></span><strong>{tokenBalance(db).toLocaleString()}</strong><span>tokens</span><Plus size={16}/></button>}
  </div>
  {celebration&&!iconOnly&&<div className={'gift-celebration'+(iconOnly?' live-gift-toast':'')} role="status" key={celebration.id}><span className="gift-celebration-icon">{GIFT_CATALOG.find(g=>g.id===celebration.giftId)?.icon}</span><div><strong>{giftLabel(celebration.giftId)} sent!</strong><small>{memberName(db,celebration.recipient)} honoured · {celebration.tokens} tokens to the ministry</small></div><button aria-label="Dismiss gift confirmation" onClick={()=>setCelebration(null)}><X size={17}/></button></div>}
@@ -26,7 +26,7 @@ function GiftSheet({db,room,joined,initial,close,onGift}:{db:Database;room?:Room
  const speakers=(room?.speakers||[]).filter(id=>id!=='me');
  useEffect(()=>{const el=dialog.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[]);
  const buy=()=>{try{let success=false;service.mutate(d=>{success=!!addDemoTokens(d,pack.id,uid(),new Date().toISOString())});setStatus(success?pack.tokens+' demo tokens added. No money charged.':'Unable to add tokens.')}catch{setStatus('Unable to save tokens. Please try again.')}};
- const send=()=>{if(!room||!joined)return;try{let sent:PodcastGiftEvent|null=null;service.mutate(d=>{sent=sendDemoGift(d,room.id,recipient,gift.id,uid(),new Date().toISOString())});if(sent)onGift(sent);else setStatus('Gift not sent. Check your balance and that the speaker is still on stage.')}catch{setStatus('Unable to save your gift. Please try again.')}};
+ const send=()=>{if(!room)return;if(!joined){setStatus('Tap the headphones to join the room first, then send your gift.');return}if(!recipient){setStatus('There is no speaker on stage to receive a gift yet.');return}try{let sent:PodcastGiftEvent|null=null;service.mutate(d=>{sent=sendDemoGift(d,room.id,recipient,gift.id,uid(),new Date().toISOString())});if(sent)onGift(sent);else setStatus('Gift not sent. Check your balance and that the speaker is still on stage.')}catch{setStatus('Unable to save your gift. Please try again.')}};
  const switchTab=(t:Sheet)=>{setStatus('');setTab(t)};
  return <dialog ref={dialog} className="podcast-gift-dialog" aria-labelledby="podcast-gift-heading" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
  <div className="podcast-gift-sheet">

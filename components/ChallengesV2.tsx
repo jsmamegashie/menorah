@@ -2,7 +2,9 @@
 import React,{useState} from 'react';
 import {ArrowLeft,BookOpen,Camera,Check,ChevronRight,Flame,HandHeart,HeartHandshake,ImagePlus,ShieldCheck,Trophy,X} from 'lucide-react';
 import {service} from '@/lib/service';
-import type {Database} from '@/lib/types';
+import type {Database,CustomChallenge} from '@/lib/types';
+import {Plus,Sparkles,Trash2} from 'lucide-react';
+import {uid} from '@/lib/service';
 import {compressImage} from './Church3';
 
 type Go=(name:string,id?:string)=>void;
@@ -15,15 +17,18 @@ export const CHALLENGES:Ch[]=[
  {id:'fasting3',title:'Three days of spiritual focus',tagline:'A safe fast from distractions',days:3,icon:Flame,tone:'rose',about:'Choose something to set aside for three days (social media, TV, a meal you can safely skip) and use that time for prayer and the Word. Speak to a doctor before any food fast if you have a health condition.',steps:['Decide what you will set aside and tell a friend.','Use that time for prayer and reading.','Write what you sensed from God each day.','Take a photo of your journal or your prayer time as proof.'],daily:d=>['Set it aside and read Isaiah 58','Pray Matthew 6:16–18 and listen','Thank God and write your testimony'][d%3],proof:'A photo of your journal or quiet-time setup.',verse:'“Draw near to God, and he will draw near to you.” James 4:8',verify:'photo'},
  {id:'kindness5',title:'Five acts of kindness',tagline:'Show God’s love in practical ways',days:5,icon:HeartHandshake,tone:'blue',about:'For five days, do one deliberate act of kindness for someone outside your household. Keep it simple and genuine.',steps:['Pray for an opportunity each morning.','Do one act of kindness (help, gift, visit, encouragement).','Do not post people’s faces without permission.','Take a photo of the act (a note, a gift, the place) as proof.'],daily:d=>['Encourage someone with a message','Help a neighbour with a task','Buy or share food with someone','Visit or call someone who is lonely','Bless a stranger anonymously'][d%5],proof:'A photo of the gift, note or place. Avoid faces unless they agree.',verse:'“Let us not love in word only, but in deed and truth.” 1 John 3:18',verify:'photo'},
 ];
+const fromCustom=(x:CustomChallenge):Ch=>({id:x.id,title:x.title,tagline:x.tagline,days:x.days,icon:Sparkles,tone:x.tone,about:x.about,steps:x.steps,daily:()=>x.task,proof:x.proof,verse:x.verse,verify:x.verify});
+const allChallenges=(db:Database)=>[...(db.customChallenges||[]).map(fromCustom),...CHALLENGES];
 const pretty=(k:string)=>new Date(k+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 
 export function ChallengesV2({db,go}:{db:Database;go:Go}){
- const [open,setOpen]=useState<string|null>(null);
- const j=db.user.journey;
- if(open){const c=CHALLENGES.find(x=>x.id===open);if(c)return <ChallengeDetail c={c} db={db} go={go} back={()=>setOpen(null)}/>}
+ const [open,setOpen]=useState<string|null>(null),[creating,setCreating]=useState(false);
+ const j=db.user.journey,admin=service.role()==='Admin',list=allChallenges(db);
+ if(creating)return <CreateChallenge back={()=>setCreating(false)} done={id=>{setCreating(false);setOpen(id)}}/>;
+ if(open){const c=list.find(x=>x.id===open);if(c)return <ChallengeDetail c={c} db={db} go={go} back={()=>setOpen(null)}/>}
  return <div className="cg-page">
-  <div className="cg-head"><h1>Spiritual challenges</h1><p>Join a challenge, follow the daily task and check in with a photo.</p></div>
-  <div className="cg-list">{CHALLENGES.map(c=>{const days=j.challenges[c.id];const n=days?.length||0;const doneToday=days?.includes(todayKey());return <button key={c.id} className={'cg-card t-'+c.tone} onClick={()=>setOpen(c.id)}>
+  <div className="cg-head"><h1>Spiritual challenges</h1><p>Join a challenge, follow the daily task and check in with a photo.</p>{admin&&<button className="cg-create" onClick={()=>setCreating(true)}><Plus size={18}/> Create a challenge</button>}</div>
+  <div className="cg-list">{list.map(c=>{const days=j.challenges[c.id];const n=days?.length||0;const doneToday=days?.includes(todayKey());return <button key={c.id} className={'cg-card t-'+c.tone} onClick={()=>setOpen(c.id)}>
    <span className="cg-icon"><c.icon size={22}/></span>
    <span className="grow"><strong>{c.title}</strong><small>{c.tagline}</small>
     <span className="cg-meta">{days?<><span className="cg-bar"><i style={{width:Math.min(100,n/c.days*100)+'%'}}/></span><em>{n}/{c.days} days{doneToday?' · today ✓':''}</em></>:<em>{c.days} days · Not joined</em>}</span></span>
@@ -47,7 +52,7 @@ function ChallengeDetail({c,db,go,back}:{c:Ch;db:Database;go:Go;back:()=>void}){
   <section className={'cg-hero t-'+c.tone}><span className="cg-icon lg"><c.icon size={28}/></span><h1>{c.title}</h1><p>{c.tagline}</p>
    <div className="cg-hero-stats"><span><b>{c.days}</b>days</span><span><b>{n}</b>done</span><span><b>{Math.max(0,c.days-n)}</b>to go</span></div>
    {joined&&<div className="cg-bar lg"><i style={{width:Math.min(100,n/c.days*100)+'%'}}/></div>}</section>
-  {admin&&<section className="cg-admin"><small>Admin · verification</small><div className="ac-seg three">{([['photo','Photo proof'],['in-app','In-app reading'],['none','No proof']] as [Verify,string][]).filter(([v])=>v!=='in-app'||!!c.reading).map(([v,l])=><button key={v} className={mode===v?'on':''} onClick={()=>service.mutate(d=>{d.challengeVerify={...(d.challengeVerify||{}),[c.id]:v}})}>{l}</button>)}</div></section>}
+  {admin&&<section className="cg-admin"><small>Admin · verification</small><div className="ac-seg three">{([['photo','Photo proof'],['in-app','In-app reading'],['none','No proof']] as [Verify,string][]).filter(([v])=>v!=='in-app'||!!c.reading).map(([v,l])=><button key={v} className={mode===v?'on':''} onClick={()=>service.mutate(d=>{d.challengeVerify={...(d.challengeVerify||{}),[c.id]:v}})}>{l}</button>)}</div></section>}{admin&&c.id.startsWith('cc-')&&<DeleteChallenge id={c.id} back={back}/>}
   {!joined&&<button className="cg-primary" onClick={join}>Join this challenge</button>}
   {joined&&!complete&&<section className="cg-today"><div className="cg-today-head"><small>Day {doneToday?n:n+1} task</small><strong>{c.daily(doneToday?Math.max(0,n-1):dayIndex)}</strong></div>
    {doneToday?<div className="cg-done-today">{proofs[t]?.photo?<img src={proofs[t]?.photo} alt="Your proof for today"/>:<span className="cg-icon"><Check size={22}/></span>}<div className="grow"><strong><ShieldCheck size={16}/> {proofs[t]?.photo?'Verified with photo':proofs[t]?.method==='read-in-app'?'Read in the app':'Checked in'}</strong><small>Checked in today. Come back tomorrow for the next task.</small><button className="cg-link" onClick={undo}>Undo today’s check-in</button></div></div>:<>
@@ -79,3 +84,28 @@ function InAppReading({where,onDone}:{where:{book:string;chapter:number};onDone:
  return <div className="cg-read"><div className="cg-read-head"><BookOpen size={16}/> {where.book} {where.chapter} · WEB</div><div className="cg-read-box" ref={box} onScroll={check}>{verses.map(v=><p key={v.verse}><sup>{v.verse}</sup>{v.text}</p>)}<p className="cg-read-end">End of chapter</p></div>
   <button className="cg-primary" disabled={!reached} onClick={onDone}><Check size={18}/> {reached?'I have finished reading':'Scroll to the last verse to finish'}</button></div>
 }
+
+function CreateChallenge({back,done}:{back:()=>void;done:(id:string)=>void}){
+ const [f,setF]=useState({title:'',tagline:'',days:7,about:'',steps:'',task:'',proof:'',verse:'',verify:'photo' as Verify,tone:'lime'});
+ const [err,setErr]=useState('');const set=(k:string,v:string|number)=>setF(o=>({...o,[k]:v}));
+ const save=()=>{if(!f.title.trim()||!f.task.trim()){setErr('Add a title and the daily task.');return}const days=Math.max(1,Math.min(90,Number(f.days)||7));const id='cc-'+uid();
+  service.mutate(d=>{d.customChallenges=[{id,title:f.title.trim(),tagline:f.tagline.trim()||days+'-day challenge',days,about:f.about.trim()||f.tagline.trim()||f.title.trim(),steps:f.steps.split('\n').map(x=>x.trim()).filter(Boolean),task:f.task.trim(),proof:f.proof.trim()||'Share a photo or note showing what you did today.',verse:f.verse.trim(),verify:f.verify,tone:f.tone,createdAt:new Date().toISOString()},...(d.customChallenges||[])]});done(id)};
+ return <div className="cg-page cg-form">
+  <button className="cg-back" onClick={back}><ArrowLeft size={18}/> Challenges</button>
+  <div className="cg-head"><h1>New challenge</h1><p>Members will see it straight away in Spiritual challenges.</p></div>
+  <label>Title<input value={f.title} onChange={e=>set('title',e.target.value)} placeholder="e.g. 21 days of thanksgiving"/></label>
+  <label>Short line<input value={f.tagline} onChange={e=>set('tagline',e.target.value)} placeholder="One line members see on the card"/></label>
+  <div className="cg-row"><label>Days<input type="number" min={1} max={90} value={f.days} onChange={e=>set('days',e.target.value)}/></label>
+   <label>Colour<div className="cg-tones">{['lime','gold','rose','blue'].map(t=><button type="button" key={t} aria-label={t} className={'t-'+t+(f.tone===t?' on':'')} onClick={()=>set('tone',t)}/>)}</div></label></div>
+  <label>What is it about?<textarea rows={3} value={f.about} onChange={e=>set('about',e.target.value)}/></label>
+  <label>Daily task<textarea rows={2} value={f.task} onChange={e=>set('task',e.target.value)} placeholder="What members do each day"/></label>
+  <label>How it works <small>one step per line</small><textarea rows={3} value={f.steps} onChange={e=>set('steps',e.target.value)}/></label>
+  <label>Anchor verse<input value={f.verse} onChange={e=>set('verse',e.target.value)} placeholder="e.g. Psalm 100:4"/></label>
+  <label>Verification</label>
+  <div className="cg-seg">{([['photo','Photo proof'],['none','Self check-in']] as [Verify,string][]).map(([k,l])=><button type="button" key={k} className={f.verify===k?'on':''} onClick={()=>set('verify',k)}>{l}</button>)}</div>
+  {f.verify==='photo'&&<label>What should the photo show?<input value={f.proof} onChange={e=>set('proof',e.target.value)}/></label>}
+  {err&&<p className="cg-err">{err}</p>}
+  <button className="cg-primary" onClick={save}><Check size={18}/> Publish challenge</button>
+ </div>
+}
+export function DeleteChallenge({id,back}:{id:string;back:()=>void}){return <button className="cg-delete" onClick={()=>{if(!confirm('Delete this challenge for everyone?'))return;service.mutate(d=>{d.customChallenges=(d.customChallenges||[]).filter(x=>x.id!==id)});back()}}><Trash2 size={16}/> Delete challenge</button>}

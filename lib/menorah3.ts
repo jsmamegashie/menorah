@@ -129,7 +129,9 @@ export {nameOf as memberName};
 /** A podcast can never be live with nobody on stage: end it and keep the recording. */
 export function closeEmptyLive(db:Database):boolean{
  const room=db.rooms?.find(r=>r.id==='live');const live=(db.podcastSessions||[]).filter(p=>p.status==='Live');
- if(!live.length||(room&&room.speakers.length>0))return false;
+ let fixed=false;for(const r of db.rooms||[]){if(r.id!=='live'&&r.speakers.length===0){const h=r.listeners.find(x=>x!=='me')||'m0';r.speakers=[h];r.listeners=r.listeners.filter(x=>x!==h);fixed=true}}
+ if(!live.length){if(room&&room.speakers.length===0){room.speakers=['m0'];return true}return fixed}
+ if(room&&room.speakers.length>0)return fixed;
  const now=new Date().toISOString();
  for(const p of live){p.status='Ended';p.endedAt=now;p.peakListeners=Math.max(p.peakListeners||0,room?.listeners.length||0);const mins=p.startedAt?Math.max(1,Math.round((Date.parse(now)-Date.parse(p.startedAt))/60000)):1;if(!p.recording)p.recording={id:Math.random().toString(36).slice(2),minutes:mins,date:now.slice(0,10)}}
  return true;
