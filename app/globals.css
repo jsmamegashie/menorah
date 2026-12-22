@@ -3309,3 +3309,14 @@ body:has(.lr-modal-wrap.sheet) :is(.notch-nav,.bottom-zone){display:none!importa
 .lr-v3 .studio-host-pill .lr-live .lr-timer{display:none}
 .lr-v3 .lr-stack b{margin-left:-6px}
 .live-room-refresh .room-title-line{min-height:0!important;margin:0!important}.live-room-refresh .room-title-line:not(:has(.room-elapsed)){justify-content:center}
+.mini-close{width:34px;height:34px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:#ffffff12;color:#dfe9da;cursor:pointer}.mini-player{touch-action:pan-y;transition:transform .2s,opacity .2s}
+/* Bible toolbar: hard reset so it never collapses */
+.scripture-reader .compact-scripture-toolbar{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;width:100%!important;box-sizing:border-box;overflow:hidden}
+.scripture-reader .compact-scripture-toolbar>.scripture-tool{flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;padding:0!important;border-radius:50%!important}
+.scripture-reader .compact-scripture-toolbar>.scripture-tool.translation{flex:0 0 auto!important;width:auto!important;max-width:none!important;min-width:52px!important;padding:0 10px!important;border-radius:99px!important}
+.scripture-reader .compact-scripture-toolbar>.scripture-reference{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;height:40px!important;padding:0 10px!important;white-space:nowrap;overflow:hidden}
+.scripture-reader .compact-scripture-toolbar>.scripture-reference strong{overflow:hidden;text-overflow:ellipsis}
+.scripture-reader:has(.strong-study) .scripture-chapter-heading{display:none!important}
+.scripture-reader:has(.strong-study) .scripture-modebar{margin-bottom:10px}
+.scripture-reader .scripture-verse.speaking{background:#ccfa352e!important;box-shadow:inset 0 -2px 0 #ccfa35;border-radius:6px}
+.scripture-reader .compact-scripture-toolbar>.scripture-tool.translation::after{content:"";width:6px;height:6px;margin-left:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);display:inline-block}.scripture-reader .compact-scripture-toolbar>.scripture-tool.translation{display:inline-flex!important;align-items:center}
