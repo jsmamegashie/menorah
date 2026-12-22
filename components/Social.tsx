@@ -121,14 +121,25 @@ export function PrayerPage({db,go}:{db:Database;go:Go}){
    </article>})}</div>
    {!list.length&&<div className="v2-empty"><HandHeart size={32}/><h3>{tab==='Answered'?'No answered prayers yet':'No open requests'}</h3><p>{tab==='Answered'?'Testimonies of answered prayer will appear here.':'Be the first to share a request.'}</p></div>}
   </>:<>
-   {(()=>{const fmt=(h:number)=>{const ap=h<12?'am':'pm';const x=h%12||12;return x+ap};const covered=(h:number)=>h%3===0;const all=Array.from({length:24},(_,h)=>h);const coveredCount=all.filter(h=>covered(h)||mySlots.includes(String(h).padStart(2,'0')+':00')).length;
+   {(()=>{const fmt=(h:number)=>{const ap=h<12?'am':'pm';const x=h%12||12;return x+ap};const others=(h:number)=>[3,1,0,2,0,1,4,2,1,3,0,2,5,1,0,2,1,3,4,2,0,1,2,1][h];const covered=(h:number)=>others(h)>0;const all=Array.from({length:24},(_,h)=>h);const coveredCount=all.filter(h=>covered(h)||mySlots.includes(String(h).padStart(2,'0')+':00')).length;
     const groups:[string,string,number[]][]=[['Morning','6am – 12pm',[6,7,8,9,10,11]],['Afternoon','12pm – 6pm',[12,13,14,15,16,17]],['Evening','6pm – 12am',[18,19,20,21,22,23]],['Night watch','12am – 6am',[0,1,2,3,4,5]]];
     return <div className="pc-wrap">
      <div className="pc-summary"><div className="pc-ring" style={{['--p' as string]:Math.round(coveredCount/24*100)+'%'} as React.CSSProperties}><b>{coveredCount}<small>/24</small></b></div><div className="grow"><strong>24-hour prayer chain</strong><p>Pick an hour to pray for the church. Together we keep every hour covered.</p></div></div>
      <div className="pc-mine"><small>Your hours</small>{mySlots.length?<div className="pc-chips">{[...mySlots].sort().map(sl=><button key={sl} onClick={()=>service.profile(u=>{u.slots=toggle(u.slots,sl)})} aria-label={'Remove '+sl}>{fmt(+sl.slice(0,2))} – {fmt((+sl.slice(0,2)+1)%24)} <X size={12}/></button>)}</div>:<p>You haven&apos;t picked an hour yet. Tap an open hour below.</p>}</div>
-     <div className="pc-legend"><span><i className="open"/>Open</span><span><i className="mine"/>Yours</span><span><i className="taken"/>Someone praying</span></div>
-     {groups.map(([name,range,hours])=><section className="pc-group" key={name}><div className="pc-group-head"><strong>{name}</strong><small>{range}</small></div><div className="pc-hours">{hours.map(h=>{const slot=String(h).padStart(2,'0')+':00';const mine=mySlots.includes(slot);const taken=covered(h)&&!mine;return <button key={slot} className={mine?'mine':taken?'taken':'open'} aria-pressed={mine} disabled={taken} onClick={()=>service.profile(u=>{u.slots=toggle(u.slots,slot)})}><strong>{fmt(h)}</strong><small>{mine?'Yours ✓':taken?'Taken':'Open'}</small></button>})}</div></section>)}
+     <div className="pc-legend"><span><i className="open"/>Nobody yet</span><span><i className="taken"/>Others praying</span><span><i className="mine"/>You’re in</span></div><p className="pc-how">Pick any hour, even if others have it. When your hour starts you’ll get a reminder to join the live prayer room together.</p>
+     {groups.map(([name,range,hours])=><section className="pc-group" key={name}><div className="pc-group-head"><strong>{name}</strong><small>{range}</small></div><div className="pc-hours">{hours.map(h=>{const slot=String(h).padStart(2,'0')+':00';const mine=mySlots.includes(slot);const count=others(h)+(mine?1:0);return <button key={slot} className={mine?'mine':count?'taken':'open'} aria-pressed={mine} onClick={()=>{service.profile(u=>{u.slots=toggle(u.slots,slot)});if(!mine&&typeof Notification!=='undefined'&&Notification.permission==='default')void Notification.requestPermission().catch(()=>{})}}><strong>{fmt(h)}</strong><small>{mine?'You'+(count>1?' +'+(count-1):''):count?count+' praying':'Open'}</small></button>})}</div></section>)}
     </div>})()}
   </>}
  </div>
+}
+
+/* Reminds members when their prayer-chain hour starts */
+export function PrayerHourWatcher({db,go}:{db:Database;go:Go}){
+ const [show,setShow]=useState('');
+ useEffect(()=>{const tick=()=>{const now=new Date();const slot=String(now.getHours()).padStart(2,'0')+':00';if(!db.user.slots.includes(slot))return;const key='menorah-chain-'+now.toISOString().slice(0,13);try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch{}setShow(slot);
+  try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('Your prayer hour has started',{body:'Join the live prayer room and pray with the church family.',icon:'/menorah.png'})}catch{}};
+  tick();const t=setInterval(tick,30000);return()=>clearInterval(t)},[db.user.slots]);
+ if(!show)return null;
+ const h=+show.slice(0,2),label=(h%12||12)+(h<12?'am':'pm');
+ return <div className="pc-alert" role="alert"><span className="pc-alert-dot"/><span className="grow"><strong>Your {label} prayer hour has started</strong><small>Join others in the live prayer room now.</small></span><button onClick={()=>{setShow('');go('room','prayer')}}>Join</button><button className="pc-x" aria-label="Dismiss" onClick={()=>setShow('')}><X size={16}/></button></div>
 }
