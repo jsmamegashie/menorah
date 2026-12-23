@@ -3962,15 +3962,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    SCALE WITH THE SCREEN: bigger screens get bigger text and controls
    (so tablets and laptops never need pinch-zoom)
    ========================================================= */
-@media (min-width:768px) and (orientation:portrait){html{zoom:1.14;--z:1.14}}
-@media (min-width:1000px) and (orientation:portrait){html{zoom:1.28;--z:1.28}}
-@media (min-width:1024px) and (orientation:landscape){html{zoom:1.15;--z:1.15}}
-@media (min-width:1240px) and (orientation:landscape){html{zoom:1.25;--z:1.25}}
-@media (min-width:1500px) and (orientation:landscape){html{zoom:1.32;--z:1.32}}
-@media (min-width:1900px) and (orientation:landscape){html{zoom:1.45;--z:1.45}}
-@media (min-width:2400px) and (orientation:landscape){html{zoom:1.7;--z:1.7}}
 /* keep full-height layers inside the screen when scaled */
 @media (min-width:768px){
  .bi-sheet,.am-sheet{max-height:calc(88vh / var(--z,1))}
 }
 .scripture-verse>sup{white-space:nowrap;min-width:1.6em;flex:none}
+
+/* Fill the whole screen in rail mode (scale comes from the fit script, not fixed widths) */
+@media (min-width:1024px),(orientation:landscape) and (max-height:540px){
+ .app-shell.v2{max-width:none!important}
+ .bottom-zone{left:0!important}
+}
+@media (min-width:1024px){.v2 .main{max-width:1100px}}
