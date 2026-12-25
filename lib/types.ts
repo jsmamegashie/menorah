@@ -26,7 +26,7 @@ export interface Testimony {id:string;author:string;title:string;body:string;cat
 export interface Prayer {id:string;author:string;body:string;answered:boolean;prayed:string[]}
 export interface PodcastGiftEvent {id:string;giftId:string;sender:string;recipient:string;tokens:number;date:string}
 export interface TokenTransaction {id:string;kind:"purchase"|"gift"|"priority";tokens:number;date:string;usdCents?:number;giftId?:string;recipient?:string;roomId?:string}
-export interface Room {background?:string;gifts?:PodcastGiftEvent[];id:string;name:string;speakers:string[];listeners:string[];raised:string[];muted:string[];messages:Message[];reactions:number}
+export interface Room {background?:string;video?:string[];gifts?:PodcastGiftEvent[];id:string;name:string;speakers:string[];listeners:string[];raised:string[];muted:string[];messages:Message[];reactions:number}
 export interface Giving {id:string;fund:string;amount:number;frequency:string;method:string;status:'Success'|'Failed'|'Pending';date:string}
 export interface Report {id:string;message:string;group:string;reason:string;resolved:boolean}
 export interface Note {id:string;title:string;text:string}
