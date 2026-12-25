@@ -4172,3 +4172,19 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .cam-issue-actions button{padding:8px 14px;border-radius:99px;border:0;background:#ccfa35;color:#0b1a11;font:inherit;font-size:13px;font-weight:800}
 .cam-issue-actions button.ghost{background:#ffffff14;color:#fff}
 @media (min-width:1024px) and (orientation:landscape),(orientation:landscape) and (max-height:540px){.lr-v3>.cam-issue{grid-column:2!important;max-width:460px}}
+/* ---------- Live broadcast player ---------- */
+.watch-player.is-live{background:#000;position:relative}
+.ytl{position:relative;width:100%;height:100%;background:#000}
+.ytl-host,.ytl-host>*,.ytl iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;display:block}
+.ytl-cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;text-align:center;background:#000c;color:#fff;z-index:2}
+.ytl-cover strong{font-size:14.5px;max-width:420px;line-height:1.45}.ytl-cover small{color:#cfe0c8}
+.ytl-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ytl-actions button,.ytl-actions a{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:99px;border:0;background:#ccfa35;color:#0b1a11;font:inherit;font-size:13px;font-weight:800;text-decoration:none}
+.ytl-actions a{background:#ffffff1a;color:#fff}
+.ytl-sound{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;border:0;background:#ccfa35;color:#0b1a11;font:inherit;font-size:14px;font-weight:800;box-shadow:0 10px 26px #0009;animation:ytlp 1.6s ease-in-out infinite}
+.ytl-live{position:absolute;top:12px;left:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#e5413a;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.06em;pointer-events:none}
+.ytl-live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:vnb 1s infinite}
+@keyframes ytlp{50%{transform:translateX(-50%) scale(1.05)}}
+.broadcast-manual{margin:6px 0 16px;border-radius:18px;background:var(--card,#163023);padding:4px 16px}
+.broadcast-manual>summary{cursor:pointer;padding:12px 0;font-weight:700;color:#cfe0c8}
+.broadcast-manual[open]>summary{border-bottom:1px solid #ffffff12;margin-bottom:12px}
