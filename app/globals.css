@@ -4191,7 +4191,6 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 /* TikTok-style comments: narrow, left, newest few only, fade away */
 .lr-v3.tt-live>.studio-feed{width:min(68%,320px)!important;max-width:320px!important;flex:0 1 auto!important;max-height:calc(var(--app-h,100vh) * .34)!important;margin-top:auto!important;overflow-y:auto!important;overflow-x:hidden!important;padding:28px 0 4px 8px!important;-webkit-mask-image:linear-gradient(#0000 0,#000 34%)!important;mask-image:linear-gradient(#0000 0,#000 34%)!important;scrollbar-width:none}
 .lr-v3.tt-live>.studio-feed::-webkit-scrollbar{display:none}
-.lr-v3.tt-live>.studio-feed>.studio-message:nth-last-child(n+7),.lr-v3.tt-live>.studio-feed>.studio-gift-event:nth-last-child(n+7){display:none!important}
 .lr-v3.tt-live .studio-message{flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;margin:4px 0!important;animation:ttin .35s ease-out}
 .lr-v3.tt-live .studio-message-body{align-items:flex-start!important;max-width:calc(100% - 34px)!important;min-width:0}
 .lr-v3.tt-live .studio-message-meta{justify-content:flex-start!important;flex-direction:row!important;margin:0 0 2px!important;font-size:10.5px!important}
@@ -4207,3 +4206,5 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .lr-v3.tt-live .studio-message.mine .studio-message-body{order:1!important;flex:0 1 auto!important}
 .lr-v3.tt-live .studio-message-body{flex:0 1 auto!important;width:auto!important}
 .ytl-out{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0008;color:#fff}
+.lr-v3.tt-live>.studio-feed{overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto!important;justify-content:flex-start!important}
+.lr-v3.tt-live>.studio-feed>:first-child{margin-top:auto!important}

@@ -1,4 +1,5 @@
 'use client';
+import {Portal} from './Portal';
 import React,{useEffect,useRef,useState} from 'react';
 import {Radio,Square,Plus,X,CalendarClock,Users,MessageCircle,Gift,Mic,Headphones,BookUp,Trash2,Bell,BellRing,Info,ChevronRight,ArrowLeft,Play,Settings2,SunMedium,Globe,Check} from 'lucide-react';
 import {service,uid} from '@/lib/service';
@@ -112,12 +113,12 @@ export function LiveSetup({suggested,onClose,onStarted,notify}:{suggested?:Podca
   const s:PodcastSession=suggested?{...suggested,title:title.trim(),description:about.trim(),visibility}:{id:'pod-'+uid(),title:title.trim(),description:about.trim(),cover:COVERS[0],host:'me',status:'Scheduled',scheduledFor:new Date().toISOString(),peakListeners:0,giftsEnabled:true,commentsEnabled:true,visibility};
   service.mutate(d=>{d.podcastSessions=[s,...(d.podcastSessions||[]).filter(p=>p.id!==s.id)]});goLive(s);notify(s.title+' is live'+(visibility==='Unlisted'?' (unlisted)':''));onStarted()};
  const head=(t:string)=><div className="lr-sheet-head"><button aria-label="Back" onClick={()=>setStep('menu')}><ArrowLeft size={22}/></button><h2>{t}</h2><span/></div>;
- return <div className="lr-modal-wrap sheet" role="dialog" aria-modal="true" aria-label="Start a livestream" onClick={onClose}><div className="lr-sheet" onClick={e=>e.stopPropagation()}><span className="lr-grip"/>
+ return <Portal><div className="lr-modal-wrap sheet" role="dialog" aria-modal="true" aria-label="Start a livestream" onClick={onClose}><div className="lr-sheet" onClick={e=>e.stopPropagation()}><span className="lr-grip"/>
   {step==='start'&&<button className="ls-start" onClick={()=>setStep('menu')}>Start New Livestream<span className="ls-start-icon"><Play size={20} fill="currentColor"/><Settings2 size={13}/></span></button>}
   {step==='menu'&&<><div className="ls-title"><span className="ls-title-icon"><Radio size={22}/></span><span><h2>Go live</h2><small>Check the details, then start.</small></span></div><button className="ls-row" onClick={()=>setStep('info')}><Radio size={30}/><span className="grow"><strong>Live Stream Information</strong><small>{title||'Add a title'}</small></span><ChevronRight size={22}/></button>
    <button className="ls-row" onClick={()=>setStep('visibility')}><SunMedium size={30}/><span className="grow"><strong>Visibility</strong><small>{visibility}</small></span><ChevronRight size={22}/></button>
    <button className="ls-go" onClick={start}>Start Now</button></>}
   {step==='info'&&<>{head('Livestream Information')}<label className="ls-field"><span>Live Title</span><input value={title} maxLength={80} placeholder="Live Title" onChange={e=>setTitle(e.target.value)}/></label><label className="ls-field"><span>About this livestream</span><textarea value={about} maxLength={500} placeholder="About this livestream" onChange={e=>setAbout(e.target.value)}/></label><button className="ls-go" onClick={start}>Start Now</button></>}
   {step==='visibility'&&<>{head('Visibility')}{([['Public',Globe,'Everyone can join the livestream.'],['Unlisted',Users,'Only those with the shared link can join the livestream.']] as const).map(([v,Icon,desc])=><button key={v} className="ls-option" role="radio" aria-checked={visibility===v} onClick={()=>setVisibility(v)}><Icon size={30}/><span className="grow"><strong>{v}</strong><small>{desc}</small></span><span className={'ls-check'+(visibility===v?' on':'')}>{visibility===v&&<Check size={16}/>}</span></button>)}<button className="ls-go" onClick={()=>setStep('menu')}>Done</button></>}
- </div></div>
+ </div></div></Portal>
 }
