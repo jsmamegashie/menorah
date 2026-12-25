@@ -1,29 +1,18 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
-import {Volume2,ExternalLink,RotateCw} from 'lucide-react';
-type YTPlayer={playVideo():void;unMute():void;mute():void;isMuted():boolean;setVolume(v:number):void;destroy():void};
-type YTNS={Player:new(el:HTMLElement,o:object)=>YTPlayer;PlayerState:{PLAYING:number}};
-declare global{interface Window{YT?:YTNS;onYouTubeIframeAPIReady?:()=>void}}
-let apiPromise:Promise<YTNS>|null=null;
-function loadApi():Promise<YTNS>{if(window.YT?.Player)return Promise.resolve(window.YT);if(apiPromise)return apiPromise;
- apiPromise=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev?.();if(window.YT)res(window.YT)};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;s.onerror=()=>{apiPromise=null;rej(new Error('api'))};document.head.appendChild(s);setTimeout(()=>rej(new Error('timeout')),12000)});return apiPromise}
+import {useRef,useState} from 'react';
+import {Volume2,ExternalLink} from 'lucide-react';
+// Plain YouTube embed (no extra script) so the picture appears immediately.
+// Sound is turned on with YouTube's built-in postMessage commands (enablejsapi=1).
 export function YouTubeLive({id,title}:{id:string;title:string}){
- const host=useRef<HTMLDivElement>(null),player=useRef<YTPlayer|null>(null);
- const [muted,setMuted]=useState(true),[state,setState]=useState<'loading'|'ready'|'error'|'fallback'>('loading'),[err,setErr]=useState(''),[nonce,setNonce]=useState(0);
- useEffect(()=>{let alive=true;setState('loading');setMuted(true);
-  loadApi().then(YT=>{if(!alive||!host.current)return;const mount=document.createElement('div');host.current.innerHTML='';host.current.appendChild(mount);
-   player.current=new YT.Player(mount,{videoId:id,width:'100%',height:'100%',host:'https://www.youtube.com',playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1,origin:location.origin},
-    events:{onReady:(e:{target:YTPlayer})=>{if(!alive)return;setState('ready');e.target.mute();e.target.playVideo()},
-     onError:(e:{data:number})=>{if(!alive)return;setState('error');setErr(e.data===101||e.data===150||e.data===153?'This broadcast can’t be played inside the app. The channel has turned off embedding for it.':e.data===100?'This broadcast has ended or been removed.':'YouTube couldn’t play this broadcast right now.')}}})})
-  .catch(()=>{if(alive)setState('fallback')});
-  return()=>{alive=false;try{player.current?.destroy()}catch{}player.current=null}},[id,nonce]);
- const unmute=()=>{const p=player.current;if(!p)return;p.unMute();p.setVolume(100);p.playVideo();setMuted(false)};
- const yt='https://www.youtube.com/watch?v='+id;
+ const frame=useRef<HTMLIFrameElement>(null);const [muted,setMuted]=useState(true),[loaded,setLoaded]=useState(false);
+ const origin=typeof window!=='undefined'?window.location.origin:'';
+ const src='https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(origin);
+ const cmd=(func:string,args:unknown[]=[])=>frame.current?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),'https://www.youtube.com');
+ const unmute=()=>{cmd('unMute');cmd('setVolume',[100]);cmd('playVideo');setMuted(false)};
  return <div className="ytl">
-  {state==='fallback'?<iframe src={'https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&playsinline=1&rel=0'} title={title} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div ref={host} className="ytl-host"/>}
-  {state==='loading'&&<div className="ytl-cover"><span className="loading-spinner"/><small>Connecting to the live service…</small></div>}
-  {state==='ready'&&muted&&<button className="ytl-sound" onClick={unmute}><Volume2 size={18}/> Tap for sound</button>}
-  {state==='error'&&<div className="ytl-cover"><strong>{err}</strong><div className="ytl-actions"><button onClick={()=>setNonce(n=>n+1)}><RotateCw size={16}/> Try again</button><a href={yt} target="_blank" rel="noreferrer"><ExternalLink size={16}/> Watch on YouTube</a></div></div>}
+  <iframe ref={frame} src={src} title={title} onLoad={()=>{setLoaded(true);setTimeout(()=>cmd('playVideo'),400)}} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
+  {loaded&&muted&&<button className="ytl-sound" onClick={unmute}><Volume2 size={18}/> Tap for sound</button>}
   <span className="ytl-live"><i/> LIVE</span>
+  <a className="ytl-out" href={'https://www.youtube.com/watch?v='+id} target="_blank" rel="noreferrer" aria-label="Open on YouTube"><ExternalLink size={15}/></a>
  </div>
 }

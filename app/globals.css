@@ -4206,3 +4206,4 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .lr-v3.tt-live .studio-message.mine .chat-avatar{order:0!important}
 .lr-v3.tt-live .studio-message.mine .studio-message-body{order:1!important;flex:0 1 auto!important}
 .lr-v3.tt-live .studio-message-body{flex:0 1 auto!important;width:auto!important}
+.ytl-out{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0008;color:#fff}
