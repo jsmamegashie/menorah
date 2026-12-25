@@ -4106,3 +4106,51 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
  .with-video .studio-seat .stage-avatar{width:36px!important;height:36px!important}
  .lr-v3:has(.with-video)>.studio-guidelines{display:none!important}
 }
+/* =========================================================
+   VIDEO PODCAST = TikTok Live style
+   camera fills the screen, room controls float on top
+   ========================================================= */
+.lr-v3.tt-live{display:flex!important;flex-direction:column!important;background:#000!important}
+.lr-v3.tt-live>*{grid-column:auto!important;grid-row:auto!important}
+.lr-v3.tt-live>.lr-ambient,.lr-v3.tt-live>.studio-room-background{display:none!important}
+.lr-v3.tt-live>.studio-stage.with-video{position:static!important;flex:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:visible!important;max-width:none!important}
+.lr-v3.tt-live .lr-spotlight{position:absolute;inset:0;z-index:0;display:block}
+.lr-v3.tt-live .lr-spotlight .vt{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;box-shadow:none!important;cursor:default}
+.lr-v3.tt-live .lr-spotlight .vt-name,.lr-v3.tt-live .lr-spot-hint{display:none!important}
+.lr-v3.tt-live .lr-spotlight::before,.lr-v3.tt-live .lr-spotlight::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.lr-v3.tt-live .lr-spotlight::before{top:0;height:150px;background:linear-gradient(#000a,#0000)}
+.lr-v3.tt-live .lr-spotlight::after{bottom:0;height:55%;background:linear-gradient(#0000,#000c)}
+.lr-v3.tt-live .lr-spotlight .vt-flip{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 96px);right:12px;z-index:3;width:42px;height:42px;background:#0006;backdrop-filter:blur(8px)}
+/* top: host pill + viewers float */
+.lr-v3.tt-live>.studio-top{background:#00000040!important;backdrop-filter:blur(10px);border-color:#ffffff1f!important}
+.lr-v3.tt-live>.studio-live-line{padding-right:12px}
+.lr-v3.tt-live>.studio-guidelines{display:none!important}
+/* guests: small boxes down the right side */
+.lr-v3.tt-live .lr-seats{position:absolute!important;right:10px;top:calc(env(safe-area-inset-top) + 118px);z-index:4;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:10px!important;overflow:visible!important;padding:0!important;justify-content:flex-start!important}
+.lr-v3.tt-live .studio-seat{min-width:0!important;width:62px;padding:6px 4px 5px;border-radius:14px;background:#00000059;backdrop-filter:blur(8px);border:1px solid #ffffff1a}
+.lr-v3.tt-live .studio-seat .stage-avatar{width:42px!important;height:42px!important}
+.lr-v3.tt-live .studio-seat>span{display:block!important;font-size:10px!important;max-width:56px;color:#fff;text-shadow:0 1px 2px #000}
+.lr-v3.tt-live .studio-seat>small{display:none!important}
+.lr-v3.tt-live .studio-seat.watching{border-color:#ccfa35}
+/* comments: bottom-left, fade out at the top, see-through */
+.lr-v3.tt-live>.studio-feed{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;width:min(76%,440px)!important;max-width:440px;margin:0 0 0 4px!important;padding:56px 0 6px 8px!important;min-height:0!important;-webkit-mask-image:linear-gradient(#0000 0%,#000 38%);mask-image:linear-gradient(#0000 0%,#000 38%);background:none!important}
+.lr-v3.tt-live .studio-message{margin:3px 0!important;gap:6px!important;align-items:flex-start}
+.lr-v3.tt-live .studio-message .chat-avatar{width:26px!important;height:26px!important;font-size:9.5px!important}
+.lr-v3.tt-live .studio-message-meta{font-size:11px!important;color:#ffffffc0!important;text-shadow:0 1px 2px #000}
+.lr-v3.tt-live .studio-bubble{background:#00000059!important;backdrop-filter:blur(6px);border:0!important;padding:6px 11px!important;border-radius:14px!important;font-size:13.5px!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 2px #0008}
+.lr-v3.tt-live .studio-message.mine .studio-bubble,.lr-v3.tt-live .studio-message.me .studio-bubble{background:#ccfa3540!important}
+.lr-v3.tt-live .studio-message-menu{display:none}
+/* composer + dock: glassy */
+.lr-v3.tt-live .studio-composer>div,.lr-v3.tt-live>form>div{background:#00000066!important;border-color:#ffffff26!important;backdrop-filter:blur(10px)}
+.lr-v3.tt-live>.studio-dock{background:#00000059!important;backdrop-filter:blur(12px);border-color:#ffffff1a!important}
+.lr-v3.tt-live .lr-priority{background:#00000066!important}
+.lr-v3.tt-live .studio-toast{background:#000000a0!important}
+/* wide screens: same overlay, comments on the left, guests on the right */
+@media (min-width:1024px) and (orientation:landscape),(orientation:landscape) and (max-height:540px){
+ .lr-v3.tt-live>.studio-feed{width:min(40%,460px)!important}
+ .lr-v3.tt-live>.studio-dock{align-self:center}
+ .lr-v3.tt-live .lr-seats{top:calc(env(safe-area-inset-top) + 96px)}
+}
+.lr-v3.tt-live>.studio-stage.with-video{z-index:auto!important}
+@media (min-width:1024px) and (orientation:landscape),(orientation:landscape) and (max-height:540px){.lr-v3.tt-live .lr-seats{top:calc(env(safe-area-inset-top) + 124px)!important}}
+.lr-v3.tt-live .studio-toast{max-width:min(440px,calc(100% - 90px))!important;right:auto!important}
