@@ -70,8 +70,8 @@ export function BroadcastScreen({db,online,canManage:_canManage,go,liveStatus}:{
  const active=liveStatus.live?.id||'';const [notes,setNotes]=useState(false);
  useEffect(()=>{setNotes(false)},[active]);
  const checking=liveStatus.status==='checking';
- return <div className="broadcast-screen"><div className="editorial-heading"><span className="editorial-overline">EMI Global</span><h1>Watch live.</h1>{liveStatus.live&&<p>{liveStatus.live.title}</p>}</div>
- <div className={"watch-player"+(active&&online?" is-live":"")}>{active&&online?<YouTubeLive key={active} id={active} title={liveStatus.live!.title}/>:<div className="broadcast-empty"><Radio size={36}/><strong>{!online?'You are offline':checking?'Checking for a live service…':'No live service right now'}</strong><small>{!online?'Reconnect to watch.':checking?'One moment.':'When EMI Global goes live, it will start here automatically and you’ll get an alert.'}</small></div>}</div>
+ return <div className="broadcast-screen"><div className="editorial-heading"><span className="editorial-overline">{liveStatus.live?<><span className="lv-pill"><i/>LIVE</span> We’re live now</>:'Live service'}</span><h1>Watch live.</h1>{liveStatus.live&&<p>{liveStatus.live.title}</p>}</div>
+ <div className={"watch-player"+(active&&online?" is-live":"")}>{active&&online?<YouTubeLive key={active} id={active} title={liveStatus.live!.title}/>:<div className="broadcast-empty"><Radio size={36}/><strong>{!online?'You are offline':checking?'Checking for a live service…':'No live service right now'}</strong><small>{!online?'Reconnect to watch.':checking?'One moment.':'When we go live, the service will start here automatically and you’ll get an alert.'}</small></div>}</div>
  {active&&<><button className="v2-secondary" onClick={()=>setNotes(v=>!v)}><NotebookPen size={18}/> {notes?'Hide notes':'Take notes'}</button>{notes&&<VideoNotes key={active} id={'youtube:'+active} title={liveStatus.live?.title||'EMI Global broadcast'} db={db}/>}</>}
  <LiveNotificationSettings state={liveStatus}/><button className="v2-secondary" onClick={()=>go('library','Watch')}>Browse livestream replays</button></div>
 }
