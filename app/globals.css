@@ -4235,3 +4235,11 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 /* host mic */
 .live-dock-button.muted-mic{color:#ff8a7a!important}
 .live-dock-button.muted-mic::after{background:#ff8a7a!important}
+/* ---------- Give: header button + home card ---------- */
+.header-actions{display:flex;align-items:center;gap:8px}
+.header-give{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 11px;border-radius:99px;border:0;background:#ccfa35;color:#0b1a11;font:inherit;font-size:13px;font-weight:800;box-shadow:0 6px 18px #ccfa3533}
+.hm-give{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 18px;padding:16px;border-radius:22px;border:1px solid #ccfa3566;background:linear-gradient(135deg,#ccfa35,#9fd61a);color:#0b1a11;font:inherit;text-align:left;box-shadow:0 14px 34px #ccfa3526}
+.hm-give .grow{flex:1;display:grid;gap:2px;min-width:0}.hm-give strong{font-size:16.5px}.hm-give small{font-size:12.5px;opacity:.8}
+.hm-give-ic{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;background:#0b1a11;color:#ccfa35}
+.hm-give-go{display:inline-flex;align-items:center;gap:2px;padding:8px 12px;border-radius:99px;background:#0b1a11;color:#ccfa35;font-weight:800;font-size:13px;flex:none}
+.hm-give small{color:#0b1a11!important;opacity:.72}.hm-give strong{color:#0b1a11!important}
