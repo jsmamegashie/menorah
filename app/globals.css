@@ -4130,7 +4130,6 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .lr-v3.tt-live .studio-seat{min-width:0!important;width:62px;padding:6px 4px 5px;border-radius:14px;background:#00000059;backdrop-filter:blur(8px);border:1px solid #ffffff1a}
 .lr-v3.tt-live .studio-seat .stage-avatar{width:42px!important;height:42px!important}
 .lr-v3.tt-live .studio-seat>span{display:block!important;font-size:10px!important;max-width:56px;color:#fff;text-shadow:0 1px 2px #000}
-.lr-v3.tt-live .studio-seat>small{display:none!important}
 .lr-v3.tt-live .studio-seat.watching{border-color:#ccfa35}
 /* comments: bottom-left, fade out at the top, see-through */
 .lr-v3.tt-live>.studio-feed{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;width:min(76%,440px)!important;max-width:440px;margin:0 0 0 4px!important;padding:56px 0 6px 8px!important;min-height:0!important;-webkit-mask-image:linear-gradient(#0000 0%,#000 38%);mask-image:linear-gradient(#0000 0%,#000 38%);background:none!important}
@@ -4139,7 +4138,6 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .lr-v3.tt-live .studio-message-meta{font-size:11px!important;color:#ffffffc0!important;text-shadow:0 1px 2px #000}
 .lr-v3.tt-live .studio-bubble{background:#00000059!important;backdrop-filter:blur(6px);border:0!important;padding:6px 11px!important;border-radius:14px!important;font-size:13.5px!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 2px #0008}
 .lr-v3.tt-live .studio-message.mine .studio-bubble,.lr-v3.tt-live .studio-message.me .studio-bubble{background:#ccfa3540!important}
-.lr-v3.tt-live .studio-message-menu{display:none}
 /* composer + dock: glassy */
 .lr-v3.tt-live .studio-composer>div,.lr-v3.tt-live>form>div{background:#00000066!important;border-color:#ffffff26!important;backdrop-filter:blur(10px)}
 .lr-v3.tt-live>.studio-dock{background:#00000059!important;backdrop-filter:blur(12px);border-color:#ffffff1a!important}
@@ -4163,7 +4161,6 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .lr-v3.tt-live .lr-stage.with-video .lr-seats .studio-mic svg{width:9px!important;height:9px!important}
 .lr-v3.tt-live .lr-stage.with-video .lr-seats .lr-cam-badge{width:15px;height:15px;top:-3px;right:-3px}
 .lr-v3.tt-live .lr-stage.with-video .lr-seats .lr-cam-badge svg{width:9px;height:9px}
-.lr-v3.tt-live .lr-stage.with-video .lr-ripple{display:none}
 /* camera help card */
 .cam-issue{position:relative;z-index:6;display:flex;gap:12px;margin:0 12px 8px;padding:14px;border-radius:18px;background:#0b1a11ee;border:1px solid #f2d58f55;box-shadow:0 14px 36px #0009;backdrop-filter:blur(10px);flex:none}
 .cam-issue .grow{display:grid;gap:4px;min-width:0}.cam-issue strong{font-size:14.5px;color:#fff}.cam-issue small{font-size:12.5px;line-height:1.45;color:#cfe0c8}
@@ -4197,7 +4194,6 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .lr-v3.tt-live .studio-bubble{display:inline-block;max-width:100%!important;width:auto!important;padding:5px 10px!important;font-size:13px!important;line-height:1.35!important;border-radius:12px!important;background:#0000004d!important;overflow-wrap:anywhere}
 .lr-v3.tt-live .studio-message .chat-avatar{order:0!important;margin:0!important}
 .lr-v3.tt-live .studio-message.mine,.lr-v3.tt-live .studio-message.me,.lr-v3.tt-live .studio-message.own{flex-direction:row!important;margin-left:0!important}
-.lr-v3.tt-live .studio-reply,.lr-v3.tt-live .studio-reaction{display:none!important}
 @keyframes ttin{from{opacity:0;transform:translateY(8px)}}
 @media (min-width:1024px) and (orientation:landscape),(orientation:landscape) and (max-height:540px){.lr-v3.tt-live>.studio-feed{width:min(34%,360px)!important;max-width:360px!important;max-height:calc(var(--app-h,100vh) * .42)!important}}
 .lr-v3.tt-live .studio-message.mine .studio-message-body,.lr-v3.tt-live .studio-message.mine .studio-message-meta,.lr-v3.tt-live .studio-message.mine .studio-bubble{margin-left:0!important;margin-right:auto!important;align-self:flex-start!important;text-align:left!important;justify-content:flex-start!important;align-items:flex-start!important}
@@ -4215,3 +4211,27 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .ytl-cta{position:absolute;bottom:14px;left:0;right:0;z-index:1;text-align:center;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 4px #000}
 @keyframes ytlp2{50%{transform:scale(1.07)}}
 .ytl-sound{animation:none!important;bottom:auto!important;top:12px;left:auto!important;right:54px;transform:none!important;padding:7px 12px!important;font-size:12px!important}
+
+/* ---- Video mode keeps everything the audio room has ---- */
+/* role tags back in the guest boxes */
+.lr-v3.tt-live .lr-stage.with-video .lr-seats .studio-seat>small{display:inline-block!important;font-size:7.5px!important;padding:1px 5px!important;letter-spacing:.06em;line-height:1.3;margin-top:1px}
+/* speaking rings on the host box */
+.lr-v3.tt-live .lr-stage.with-video .lr-ripple{display:block!important}
+.lr-v3.tt-live .lr-stage.with-video .lr-ripple i{border-width:1.5px!important}
+/* room rules: slim glass line under the top bar, tap the info button for full text */
+.lr-v3.tt-live>.studio-guidelines{display:block!important;align-self:flex-start;max-width:min(68%,320px);margin:4px 0 0 12px!important;padding:6px 12px!important;border-radius:12px!important;background:#00000059!important;backdrop-filter:blur(8px);border:1px solid #ffffff1a!important;font-size:11.5px!important}
+.lr-v3.tt-live>.studio-guidelines em,.lr-v3.tt-live>.studio-guidelines .lr-rules-verse{display:none!important}
+.lr-v3.tt-live>.studio-guidelines strong{font-size:11.5px!important}
+/* guest column never runs under the toolbar */
+.lr-v3.tt-live .lr-stage.with-video .lr-seats{max-height:calc(var(--app-h,100vh) - 260px)!important}
+@media (orientation:landscape) and (max-height:540px){.lr-v3.tt-live .lr-stage.with-video .lr-seats{max-height:calc(var(--app-h,100vh) - 190px)!important;top:calc(env(safe-area-inset-top) + 86px)!important}.lr-v3.tt-live>.studio-guidelines{display:none!important}}
+@media (orientation:landscape) and (max-height:540px){
+ .lr-v3.tt-live .lr-stage.with-video .lr-seats{flex-direction:row!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 92px)!important;right:12px!important;max-width:46vw;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}
+}
+/* solid backing under the bottom bar so page content never shows below it */
+.bottom-zone::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(55% + env(safe-area-inset-bottom));background:linear-gradient(rgba(13,32,23,0),var(--paper,#0d2017) 40%);pointer-events:none;z-index:-1}
+.app-shell.v2 .bottom-zone{bottom:0!important;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@media (min-width:1024px),(orientation:landscape) and (max-height:540px){.bottom-zone::before{display:none}}
+/* host mic */
+.live-dock-button.muted-mic{color:#ff8a7a!important}
+.live-dock-button.muted-mic::after{background:#ff8a7a!important}
