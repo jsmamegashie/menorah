@@ -4362,3 +4362,14 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .lr-v3 .studio-composer .lr-compose-row input:focus{background:transparent!important;outline:0!important}
 .lr-v3 .cx-panel .cx-emoji{grid-auto-rows:44px!important;align-content:start}
 .lr-v3 .cx-panel .cx-emoji button{padding:0!important;font-size:24px!important;line-height:44px!important;height:44px!important;display:block!important}
+.room-chat .room-wa{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;margin-top:10px}
+.room-chat .room-wa .wa-compose{background:transparent}
+.room-chat .message .att-list{margin:6px 0}
+/* emoji button for every writing box */
+.ea-btn{position:fixed;z-index:1400;width:32px;height:32px;border-radius:50%;border:1px solid #ffffff26;background:#13261af2;color:#ccfa35;display:grid;place-items:center;box-shadow:0 6px 16px #0006}
+.ea-panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:1401;width:min(460px,calc(100% - 20px))}
+.ea-panel .cx-panel{margin:0;height:230px;box-shadow:0 -12px 40px #0008}
+.room-chat .room-wa{position:static!important;margin-top:12px}
+.room-chat .room-wa .wa-compose{position:static!important;background:transparent!important;backdrop-filter:none!important;padding:0!important}
+.room-dock,.live-room-refresh>.room-dock{grid-template-columns:repeat(7,1fr)!important}
+.room-dock button span{font-size:11px}

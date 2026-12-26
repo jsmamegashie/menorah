@@ -87,7 +87,7 @@ export function GroupChat({db,group,role,startCall}:{db:Database;group:Group;rol
  </div>
 }
 
-function WaComposer({db,reply,clear,onSend,onVoice}:{db:Database;reply:Message|null;clear:()=>void;onSend:(t:string,img?:string,extra?:{attachments?:Attachment[];verse?:SharedVerse})=>void;onVoice:(audio:string,secs:number)=>void}){
+export function WaComposer({db,reply,clear,onSend,onVoice}:{db:Database;reply:Message|null;clear:()=>void;onSend:(t:string,img?:string,extra?:{attachments?:Attachment[];verse?:SharedVerse})=>void;onVoice:(audio:string,secs:number)=>void}){
  const [text,setText]=useState(''),[image,setImage]=useState<string>(),[atts,setAtts]=useState<Attachment[]>([]),[verse,setVerse]=useState<SharedVerse|null>(null),[bible,setBible]=useState(false),[picker,setPicker]=useState(false),[caret,setCaret]=useState(0);
  const [rec,setRec]=useState<null|{start:number}>(null),[secs,setSecs]=useState(0),[recErr,setRecErr]=useState('');const mr=useRef<MediaRecorder|null>(null),chunks=useRef<Blob[]>([]),cancelRef=useRef(false);
  useEffect(()=>{if(!rec)return;const t=setInterval(()=>setSecs(Math.floor((Date.now()-rec.start)/1000)),250);return()=>clearInterval(t)},[rec]);
@@ -166,7 +166,7 @@ export function PrayerHourWatcher({db,go}:{db:Database;go:Go}){
  return <div className="pc-alert" role="alert"><span className="pc-alert-dot"/><span className="grow"><strong>Your {label} prayer hour has started</strong><small>Join others in the live prayer room now.</small></span><button onClick={()=>{setShow('');go('room','prayer')}}>Join</button><button className="pc-x" aria-label="Dismiss" onClick={()=>setShow('')}><X size={16}/></button></div>
 }
 
-function VoiceNote({src,secs}:{src:string;secs:number}){
+export function VoiceNote({src,secs}:{src:string;secs:number}){
  const a=useRef<HTMLAudioElement>(null);const [play,setPlay]=useState(false),[pos,setPos]=useState(0);
  const bars=useMemo(()=>Array.from({length:28},(_,i)=>6+Math.round(Math.abs(Math.sin(i*1.7+secs))*16)),[secs]);
  const total=secs||1,shown=play||pos>0?Math.floor(pos):total;
