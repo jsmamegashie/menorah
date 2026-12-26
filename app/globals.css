@@ -4264,3 +4264,101 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .watch-live-feature.is-on .lv-pill{margin-right:6px}
 .lv-thumb{width:78px}.lv-main{gap:10px}.lv-cta{padding:7px 12px}
 .lv-text strong{font-size:14px}
+
+/* ===== Attachments, links, shared verses & in-room Bible ===== */
+.att-inline-link{color:#7cc4ff;text-decoration:underline;word-break:break-all}
+.wa-msg.mine .att-inline-link{color:#cfe8ff}
+.att-list{display:grid;gap:6px;margin:2px 0 6px;max-width:300px}
+.att-photo{display:block;border:0;padding:0;background:none;border-radius:12px;overflow:hidden;cursor:zoom-in}
+.att-photo img{display:block;width:100%;max-height:280px;object-fit:cover}
+.att-file button,.att-link{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0f;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.att-pdf-ic{position:relative;flex:none;width:40px;height:46px;border-radius:8px;background:#e5484d;color:#fff;display:grid;place-items:center}
+.att-pdf-ic b{position:absolute;bottom:3px;font-size:9px;letter-spacing:.04em}
+.att-pdf-ic svg{margin-top:-8px}
+.att-meta{flex:1;min-width:0;display:grid}
+.att-meta strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-meta small{font-size:11.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-link img{flex:none;width:64px;height:40px;object-fit:cover;border-radius:8px}
+.att-link-ic{flex:none;width:40px;height:40px;border-radius:10px;background:#1f8fe5;color:#fff;display:grid;place-items:center}
+.att-err{display:block;font-size:11px;color:#ffb4a8;margin-top:4px}
+.att-lightbox{position:fixed;inset:0;z-index:2000;background:#000e;display:grid;place-items:center;padding:20px}
+.att-lightbox img{max-width:100%;max-height:calc(var(--app-h,100vh) - 60px);object-fit:contain;border-radius:8px}
+.att-lightbox button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center}
+.vs-card{border-radius:14px;padding:10px 12px 11px;background:linear-gradient(135deg,#1d3a14,#2f5a1c);border:1px solid #ccfa3540;color:#f4f8ec}
+.vs-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#ccfa35;letter-spacing:.02em}
+.vs-head em{font-style:normal;opacity:.75;font-weight:700;margin-left:auto}
+.vs-card p{margin:6px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.5}
+.att-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+.att-chip{flex:none;display:flex;align-items:center;gap:6px;max-width:220px;padding:4px 4px 4px 6px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff22;color:inherit;font-size:12.5px}
+.att-chip.verse{background:#2f5a1c;border-color:#ccfa3555;color:#ccfa35}
+.att-chip img{width:30px;height:30px;border-radius:7px;object-fit:cover}
+.att-chip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.att-chip button{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:#0005;color:#fff;display:grid;place-items:center}
+.att-menu-wrap{position:relative;display:inline-flex}
+.att-scrim{position:fixed;inset:0;z-index:60}
+.att-menu{position:absolute;bottom:calc(100% + 10px);right:-8px;z-index:61;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;min-width:220px;padding:10px;border-radius:18px;background:#13261a;border:1px solid #ffffff1f;box-shadow:0 18px 40px #0008}
+.att-menu button{display:grid;justify-items:center;gap:5px;padding:8px 4px;border:0;border-radius:12px;background:transparent;color:#eaf2e2;font-size:12px;font-weight:700}
+.att-menu button:hover{background:#ffffff10}
+.att-menu button>span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.att-spin{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:attspin .8s linear infinite}
+@keyframes attspin{to{transform:rotate(360deg)}}
+.att-sheet-wrap,.vp-wrap{position:fixed;inset:0;z-index:1500;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+.att-sheet{width:min(520px,100%);display:grid;gap:12px;padding:10px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#10221a;color:#eef5e8;border:1px solid #ffffff1a}
+.att-sheet h2{margin:0;font-size:18px}
+.att-sheet label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.att-sheet input{min-height:46px;border-radius:12px;border:1px solid #ffffff26;background:#0b1a11;color:#fff;padding:0 12px;font-size:15px}
+.att-sheet-actions{display:flex;justify-content:flex-end;gap:8px}
+.lx-grip{display:block;width:42px;height:5px;border-radius:9px;background:#ffffff33;margin:0 auto 4px}
+/* Bible sheet */
+.vp-sheet{width:min(640px,100%);height:min(calc(var(--app-h,100vh)*.82),760px);display:flex;flex-direction:column;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#0f2016;color:#eef5e8;border:1px solid #ffffff1a;box-shadow:0 -20px 50px #0008}
+.vp-head{display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid #ffffff14}
+.vp-head>button{border:0;background:transparent;color:inherit;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+.vp-head .vp-title{flex:1;width:auto;display:flex;justify-content:flex-start;gap:8px;font-size:16px;font-weight:800;padding:0 4px}
+.vp-versions{display:flex;gap:2px;padding:3px;border-radius:99px;background:#ffffff12}
+.vp-versions button{border:0;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;background:transparent;color:#cfdcc6}
+.vp-versions .on{background:#ccfa35;color:#0b1a11}
+.vp-search{margin:10px 0 6px;min-height:42px;border-radius:12px;border:1px solid #ffffff22;background:#0b1a11;color:#fff;padding:0 12px}
+.vp-books{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;padding:4px 0}
+.vp-books button,.vp-chapters button{border:1px solid #ffffff18;background:#ffffff0a;color:inherit;border-radius:12px;padding:11px 8px;font-size:13.5px;font-weight:700;text-align:left}
+.vp-chapters{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;padding:10px 0;align-content:start}
+.vp-chapters button{text-align:center;padding:12px 0}
+.vp-books .on,.vp-chapters .on{background:#ccfa35;color:#0b1a11;border-color:#ccfa35}
+.vp-hint{margin:8px 0 4px;font-size:12px;opacity:.7}
+.vp-verses{flex:1;overflow:auto;padding:0 2px 8px}
+.vp-verses>button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:6px 8px;border-radius:10px;font-family:Georgia,'Times New Roman',serif;font-size:16.5px;line-height:1.6}
+.vp-verses>button sup{font-family:system-ui,sans-serif;font-size:11px;font-weight:800;color:#ccfa35;margin-right:5px}
+.vp-verses>button.on{background:#ccfa3526;box-shadow:inset 3px 0 0 #ccfa35}
+.vp-nav{display:flex;justify-content:space-between;padding:12px 4px 0}
+.vp-nav button{border:1px solid #ffffff22;background:transparent;color:inherit;border-radius:99px;padding:8px 14px;font-weight:700}
+.vp-share{display:flex;align-items:center;gap:8px;padding:10px 4px 2px;border-top:1px solid #ffffff14}
+.vp-share>span{flex:1;min-width:0;display:grid}
+.vp-share>span b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp-share>span small{opacity:.7;font-size:11.5px}
+.vp-clear{border:0;background:transparent;color:#cfdcc6;font-weight:700}
+.vp-share .btn{display:inline-flex;align-items:center;gap:6px}
+.vp-empty{padding:30px 10px;text-align:center;opacity:.75}
+/* live room composer */
+.lr-v3 .studio-composer>div.att-strip{margin:0!important;padding:0 4px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important}
+.lr-v3 .studio-composer>div.cx-panel{margin:0!important;padding:8px!important;border-radius:20px!important;background:#0f2218f2!important;height:240px;display:flex!important}
+.lr-v3 .studio-composer .lr-compose-row{display:flex!important;align-items:center;gap:4px!important;padding-left:6px!important}
+.lr-v3 .studio-composer .lr-cbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#d9e6d0;display:grid;place-items:center}
+.lr-v3 .studio-composer .att-menu{right:-50px}
+.lr-v3 .studio-bubble .att-list{margin-top:6px}
+/* admin post tools */
+.ap-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 6px}
+.ap-tools small{opacity:.65;font-size:12px}
+.ap-tool{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line,#0002);background:transparent;color:inherit;font-weight:700;font-size:13px}
+.m3-card .att-menu{left:0;right:auto}
+.ap-article .att-list{max-width:420px;margin-top:14px}
+.studio-message.mine .att-inline-link{color:#0b3a66}
+.studio-message.mine .att-file button,.studio-message.mine .att-link{background:#0b1a110f;border-color:#0b1a1124;color:#0b1a11}
+.studio-message.mine .vs-card{border-color:#0b1a1130}
+.lr-v3 .studio-bubble .vs-card{min-width:min(260px,62vw)}
+.lr-v3 .cx-panel .cx-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;width:100%!important}
+.lr-v3 .cx-panel .cx-tabs button,.lr-v3 .cx-panel .cx-cats button{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;box-shadow:none!important}
+.lr-v3 .cx-panel .cx-tabs button{padding:8px!important;border-radius:10px!important}
+.lr-v3 .cx-panel .cx-cats button{padding:5px 11px!important;border-radius:99px!important}
+.lr-v3 .cx-panel .cx-emoji button,.lr-v3 .cx-panel .cx-gifs button,.lr-v3 .cx-panel .cx-stickers button{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important}
+.lr-v3 .studio-composer .lr-compose-row input:focus{background:transparent!important;outline:0!important}
+.lr-v3 .cx-panel .cx-emoji{grid-auto-rows:44px!important;align-content:start}
+.lr-v3 .cx-panel .cx-emoji button{padding:0!important;font-size:24px!important;line-height:44px!important;height:44px!important;display:block!important}

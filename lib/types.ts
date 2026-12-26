@@ -5,7 +5,7 @@ export interface LessonProgress {readingDone:boolean;videoDone:boolean;bestScore
 export interface CourseReading {title:string;body:string;scripture?:string}
 export interface CourseVideo {title:string;url:string;minutes?:number}
 export interface CourseSession {title:string;minutes:number;videoUrl?:string;description?:string;scripture?:string;reflection?:string;reading?:string;readings?:CourseReading[];videos?:CourseVideo[];quiz?:CourseQuestion[]}
-export interface Content {id:string;title:string;body:string;date:string;published:boolean;series?:string;speaker?:string;topic?:string;scripture?:string;prayer?:string;question?:string;location?:string;time?:string;lessons?:string[];courseSessions?:CourseSession[];url?:string;parts?:string[];duration?:number;artwork?:string;featured?:boolean;instructor?:string}
+export interface Content {id:string;title:string;body:string;date:string;published:boolean;series?:string;speaker?:string;topic?:string;scripture?:string;prayer?:string;question?:string;location?:string;time?:string;lessons?:string[];courseSessions?:CourseSession[];url?:string;parts?:string[];duration?:number;artwork?:string;featured?:boolean;instructor?:string;attachments?:Attachment[]}
 export type MemberStatus='Active'|'Visitor'|'Inactive'|'Suspended';
 export interface Member {id:string;name:string;role:Role;birthday?:string;showBirthday?:boolean;status?:MemberStatus;phone?:string;email?:string;branch?:string;joined?:string;photo?:string}
 export interface Reel {id:string;title:string;description:string;creator:string;source:'youtube'|'upload';youtubeId?:string;fileId?:string;poster?:string;published:boolean;visibility:'Everyone'|'Members'|'Admins';date:string;likes:string[];shares:number;views:number;sizeBytes?:number}
@@ -20,7 +20,9 @@ export interface OutreachProgram {id:string;title:string;date:string;location:st
 export interface StoreProduct {id:string;name:string;description:string;price:number;category:'Books'|'Stationery'|'Merchandise'|'Tickets'|'Other';stock:number;active:boolean;image?:string}
 export interface PastorQuestion {id:string;topic:string;text:string;anonymous:boolean;author:string;date:string;answer?:string;answeredAt?:string;published:boolean}
 export interface Livestream {id:string;title:string;description:string;scheduledFor:string;status:'Scheduled'|'Live'|'Ended';youtubeId?:string;replayId?:string}
-export interface Message {id:string;author:string;text:string;date:string;reply?:string;image?:string;audio?:string;audioSecs?:number;reactions:string[];priorityUntil?:string;forwarded?:boolean}
+export interface Attachment {id:string;kind:'image'|'pdf'|'link';name:string;url:string;size?:number}
+export interface SharedVerse {ref:string;version:string;text:string}
+export interface Message {id:string;author:string;text:string;date:string;reply?:string;image?:string;attachments?:Attachment[];verse?:SharedVerse;audio?:string;audioSecs?:number;reactions:string[];priorityUntil?:string;forwarded?:boolean}
 export interface Group {id:string;name:string;description:string;members:string[];admins:string[];messages:Message[];direct?:string}
 export interface Testimony {id:string;author:string;title:string;body:string;category:string;approved:boolean;reactions:string[];photo?:string}
 export interface Prayer {id:string;author:string;body:string;answered:boolean;prayed:string[]}
