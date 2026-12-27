@@ -4373,3 +4373,28 @@ body:has(.live-room-refresh) .app-shell.v2{padding-left:0!important}
 .room-chat .room-wa .wa-compose{position:static!important;background:transparent!important;backdrop-filter:none!important;padding:0!important}
 .room-dock,.live-room-refresh>.room-dock{grid-template-columns:repeat(7,1fr)!important}
 .room-dock button span{font-size:11px}
+/* ===== Emoji keyboard, refined ===== */
+.cx-panel{height:300px;padding:10px!important;gap:10px}
+.cx-tabs{border-radius:14px!important}
+.cx-cats{display:flex!important;justify-content:flex-start!important;width:100%;gap:6px}
+.cx-cats button{display:inline-flex!important;align-items:center;gap:6px;padding:6px 12px!important}
+.cx-cats button span{font-size:15px}
+.cx-cats button.on{background:#ccfa3522!important;border-color:#ccfa35!important;color:#ccfa35!important}
+.cx-emoji,.lr-v3 .cx-panel .cx-emoji{width:100%!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;grid-auto-rows:46px!important;justify-items:stretch;align-content:start;gap:2px!important;overscroll-behavior:contain}
+.cx-emoji button,.lr-v3 .cx-panel .cx-emoji button{width:100%!important;height:46px!important;padding:0!important;font-size:29px!important;line-height:46px!important;border-radius:12px!important;text-align:center;display:block!important}
+.cx-emoji button:hover,.cx-emoji button:active{background:#ffffff14!important}
+.lr-v3 .studio-composer>div.cx-panel{height:280px!important}
+@media (orientation:landscape) and (max-height:520px){.cx-panel,.lr-v3 .studio-composer>div.cx-panel{height:190px!important}}
+/* ===== Live room: grouped controls ("More") ===== */
+.lm-wrap{position:fixed;inset:0;z-index:1200;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.lm-sheet{width:min(560px,100%);padding:10px 16px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#0f2016;border:1px solid #ffffff1a;color:#eef5e8;box-shadow:0 -20px 50px #0008}
+.lm-sheet h2{margin:4px 2px 12px;font-size:17px}
+.lm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lm-grid .live-dock-button{width:auto!important;height:auto!important;min-height:86px!important;display:grid!important;place-items:center;align-content:center;gap:8px;padding:12px 6px!important;border-radius:18px!important;border:1px solid #ffffff16!important;background:#ffffff0a!important;color:#eef5e8!important}
+.lm-grid .live-dock-button svg{width:26px;height:26px}
+.lm-grid .live-dock-button .lr-dock-label{display:block!important;font-size:12.5px!important;font-weight:700;opacity:1!important}
+.lm-grid .live-dock-button.active{background:#ccfa3522!important;border-color:#ccfa35!important;color:#ccfa35!important}
+.lr-v3 .studio-composer{grid-template-columns:minmax(0,1fr)!important;max-width:100%;box-sizing:border-box}
+.lr-v3 .studio-composer>*{min-width:0;max-width:100%}
+.cx-panel{min-width:0;max-width:100%;overflow:hidden}
+.cx-cats{overflow-x:auto}
