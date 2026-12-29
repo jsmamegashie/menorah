@@ -1,0 +1,1 @@
+The sounds are CC0 (free to use, no credit needed), collected from github.com/Robj1925/free-sfx-library: soundkit (Soundza), plinkfx (Maximilian Feix) and BB Retail Therapy Sample Pack. "cheer" is made for this app over one of those recordings.

@@ -61,6 +61,9 @@ Explore → Live podcasts includes a clearly labelled live simulation, a local e
 The working app (menorahwp) is where the design moved forward, so these layouts now match it. The styles are at the end of `app/globals.css`, under "FROM THE WORKING APP".
 - **Phone held sideways**: a narrow menu on the left with the podcast button in the middle, and two columns on Library, Podcast and Give. The welcome page fits without scrolling.
 - **Live podcast held sideways and on tablets**: people or video on the left, chat and all buttons in one panel on the right. Upright, video still fills the screen with the chat over it.
+- **Go live**: its own page with a picture, title, programme, camera or voice only, and who can join. The room has one line with the timer, sound meter, recording and listeners.
+- **Host tools in the live**: grouped under More: co-hosts (up to 3), 16 sound effects, voice settings, background that stays for the next live. The sound effects really play; the voice settings are for show here and work in the working app.
+- **Members in the live**: message box, floating hearts, gifts and call in one row.
 - **Header**: "Welcome home" on Home, "Shalom, name" everywhere else, one dark rounded bar.
 - **Home**: devotional, one-line rhythm (ticks are on the journey page), Explore, souls won, then programmes. Removed: the podcast shortcut and Prayer circle.
 - **Give**: nine purposes with the icon beside the word, then the amount and payment method. Test mode only, as before.

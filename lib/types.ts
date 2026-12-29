@@ -11,7 +11,7 @@ export interface Member {id:string;name:string;role:Role;birthday?:string;showBi
 export interface Reel {id:string;title:string;description:string;creator:string;source:'youtube'|'upload';youtubeId?:string;fileId?:string;poster?:string;published:boolean;visibility:'Everyone'|'Members'|'Admins';date:string;likes:string[];shares:number;views:number;sizeBytes?:number}
 export type PodcastStatus='Draft'|'Scheduled'|'Live'|'Ended';
 export interface PodcastRecording {id:string;minutes:number;publishedContentId?:string;date:string}
-export interface PodcastSession {id:string;title:string;description:string;cover:string;host:string;status:PodcastStatus;scheduledFor:string;startedAt?:string;endedAt?:string;peakListeners:number;recording?:PodcastRecording;giftsEnabled:boolean;commentsEnabled:boolean;visibility?:'Public'|'Unlisted';recordingOn?:boolean}
+export interface PodcastSession {programme?:string;cohosts?:string[];id:string;title:string;description:string;cover:string;host:string;status:PodcastStatus;scheduledFor:string;startedAt?:string;endedAt?:string;peakListeners:number;recording?:PodcastRecording;giftsEnabled:boolean;commentsEnabled:boolean;visibility?:'Public'|'Unlisted';recordingOn?:boolean}
 export interface AppNotification {id:string;title:string;body:string;date:string;kind:'birthday'|'reminder'|'podcast'|'reel'|'general';audience:'Everyone'|'Admins'|string;read:string[];link?:{name:string;id?:string}}
 export interface BirthdaySettings {automatic:boolean;message:string;scripture:string;remindAdminsDaysBefore:number;lastRun?:string}
 export interface BirthdayWish {id:string;celebrant:string;year:number;author:string;text:string;date:string;replies:{id:string;author:string;text:string;date:string}[]}
@@ -28,7 +28,7 @@ export interface Testimony {id:string;author:string;title:string;body:string;cat
 export interface Prayer {id:string;author:string;body:string;answered:boolean;prayed:string[]}
 export interface PodcastGiftEvent {id:string;giftId:string;sender:string;recipient:string;tokens:number;date:string}
 export interface TokenTransaction {id:string;kind:"purchase"|"gift"|"priority";tokens:number;date:string;usdCents?:number;giftId?:string;recipient?:string;roomId?:string}
-export interface Room {background?:string;video?:string[];gifts?:PodcastGiftEvent[];id:string;name:string;speakers:string[];listeners:string[];raised:string[];muted:string[];messages:Message[];reactions:number}
+export interface Room {usedBackgrounds?:string[];background?:string;video?:string[];gifts?:PodcastGiftEvent[];id:string;name:string;speakers:string[];listeners:string[];raised:string[];muted:string[];messages:Message[];reactions:number}
 export interface Giving {id:string;fund:string;amount:number;frequency:string;method:string;status:'Success'|'Failed'|'Pending';date:string}
 export interface Report {id:string;message:string;group:string;reason:string;resolved:boolean}
 export interface Note {id:string;title:string;text:string}
