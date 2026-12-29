@@ -56,3 +56,12 @@ The optional server-only `YOUTUBE_API_KEY` environment variable enables automati
 
 ### Live podcast gifts and offerings
 Explore → Live podcasts includes a clearly labelled live simulation, a local elapsed timer, scripted fictional chat, optional device-narrated sample audio (no real stream), and a token wallet. A $15 demo pack provides 100 tokens; each gift has a fixed token cost. Gift recognition is addressed to a selected speaker, while all eventual offering proceeds belong to the ministry. No individual payout, token cash value, payment processor, purchase or money movement is implemented. Demo transactions and room gifts persist locally and share the app's browser-level sync. Wallet balance derives from the transaction ledger; spending requires room participation, an active recipient and adequate funds. Production requires server-authoritative transactional accounting, verified payments, platform store rules and ministry receipt/reconciliation procedures; this browser demo is not financial accounting. Test with `node tests/podcast-gifts.mjs http://localhost:3000 /path/to/chromium`.
+
+## Improvements brought over from the working app (29 December 2026)
+The working app (menorahwp) is where the design moved forward, so these layouts now match it. The styles are at the end of `app/globals.css`, under "FROM THE WORKING APP".
+- **Phone held sideways**: a narrow menu on the left with the podcast button in the middle, and two columns on Library, Podcast and Give. The welcome page fits without scrolling.
+- **Live podcast held sideways and on tablets**: people or video on the left, chat and all buttons in one panel on the right. Upright, video still fills the screen with the chat over it.
+- **Header**: "Welcome home" on Home, "Shalom, name" everywhere else, one dark rounded bar.
+- **Home**: devotional, one-line rhythm (ticks are on the journey page), Explore, souls won, then programmes. Removed: the podcast shortcut and Prayer circle.
+- **Give**: nine purposes with the icon beside the word, then the amount and payment method. Test mode only, as before.
+- **Welcome**: no Skip and no "No account required". "Community" is now "Chats".
