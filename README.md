@@ -65,3 +65,10 @@ The working app (menorahwp) is where the design moved forward, so these layouts 
 - **Home**: devotional, one-line rhythm (ticks are on the journey page), Explore, souls won, then programmes. Removed: the podcast shortcut and Prayer circle.
 - **Give**: nine purposes with the icon beside the word, then the amount and payment method. Test mode only, as before.
 - **Welcome**: no Skip and no "No account required". "Community" is now "Chats".
+- **Chats**: a chat button floats over every page and can be dragged; groups and people are listed apart; a conversation fills the screen with its own bar, search, emoji answers and slide to reply.
+- **View once photos**: tap "View once" before sending. In the working app the server enforces this (migration `20261229030000_view_once.sql`); here it is only shown.
+- **Library, Listen**: Podcasts, Recordings, Playlists and Downloads, with topics.
+- **Bible**: "Read aloud" and "About" are two buttons, so the chapter starts straight away.
+- **Events** are one line each, **Testimonies** filter with buttons, and Fasting is not in the daily rhythm unless a member adds it.
+
+Only in the working app so far: 300 game levels, group games, more Bible translations, stickers and GIF packs, chat backgrounds and offline episodes.

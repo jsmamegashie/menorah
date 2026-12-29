@@ -22,7 +22,7 @@ export interface PastorQuestion {id:string;topic:string;text:string;anonymous:bo
 export interface Livestream {id:string;title:string;description:string;scheduledFor:string;status:'Scheduled'|'Live'|'Ended';youtubeId?:string;replayId?:string}
 export interface Attachment {id:string;kind:'image'|'pdf'|'link';name:string;url:string;size?:number}
 export interface SharedVerse {ref:string;version:string;text:string}
-export interface Message {id:string;author:string;text:string;date:string;reply?:string;image?:string;attachments?:Attachment[];verse?:SharedVerse;audio?:string;audioSecs?:number;reactions:string[];priorityUntil?:string;forwarded?:boolean}
+export interface Message {/** Each person can open the photo one time. */once?:boolean;opened?:string[];/** Who answered with which emoji. */answers?:Record<string,string>;id:string;author:string;text:string;date:string;reply?:string;image?:string;attachments?:Attachment[];verse?:SharedVerse;audio?:string;audioSecs?:number;reactions:string[];priorityUntil?:string;forwarded?:boolean}
 export interface Group {id:string;name:string;description:string;members:string[];admins:string[];messages:Message[];direct?:string}
 export interface Testimony {id:string;author:string;title:string;body:string;category:string;approved:boolean;reactions:string[];photo?:string}
 export interface Prayer {id:string;author:string;body:string;answered:boolean;prayed:string[]}

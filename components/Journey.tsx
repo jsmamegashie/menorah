@@ -18,7 +18,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const shortDate=(x:string)=>new Date(x+'T12:00:00').toLocaleDateString('en-GH',{month:'short',day:'numeric'});
 const update=(fn:(j:JourneyData)=>void)=>service.profile(u=>fn(u.journey));
 const ALL_PRACTICES=[{name:'Bible reading',icon:BookOpen,to:'bible'},{name:'Prayer',icon:HandHeart,to:'prayer'},{name:'Devotional',icon:NotebookPen,to:'devotionals'},{name:'Sermon',icon:Headphones,to:'library'},{name:'Reflection',icon:Heart,to:'journal'},{name:'Fasting',icon:Flame,to:'challenges'},{name:'Scripture recital',icon:Mic,to:'memory'},{name:'Worship',icon:Music,to:'library'},{name:'Thanksgiving',icon:Sparkles,to:'journal'},{name:'Act of kindness',icon:HeartHandshake,to:'challenges'},{name:'Fellowship',icon:Users,to:'chats'}];
-const DEFAULT_RHYTHM=['Bible reading','Prayer','Devotional','Sermon','Reflection','Fasting'];
+const DEFAULT_RHYTHM=['Bible reading','Prayer','Devotional','Sermon','Reflection'];
 const rhythmOf=(j:{rhythmItems?:string[]})=>{const names=j.rhythmItems&&j.rhythmItems.length>=4?j.rhythmItems:DEFAULT_RHYTHM;return names.map(n=>ALL_PRACTICES.find(p=>p.name===n)).filter(Boolean) as typeof ALL_PRACTICES};
 function RhythmEditor({current,close}:{current:string[];close:()=>void}){
  const [sel,setSel]=useState<string[]>(current);const [msg,setMsg]=useState('');
